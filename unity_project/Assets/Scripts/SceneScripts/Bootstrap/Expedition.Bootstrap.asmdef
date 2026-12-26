@@ -1,0 +1,4 @@
+{
+    "name": "Expedition.Bootstrap",
+    "references": ["Expedition.Contracts","Expedition.Application","Expedition.Infrastructure","Expedition.Domain"]
+}

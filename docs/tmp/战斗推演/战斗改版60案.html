@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>这一枪，留给谁？ · 战斗改版 60 案</title>
+<style>
+:root{color-scheme:dark;--bg:#181923;--panel:#272a3b;--line:#494d61;--text:#fff4d3;--muted:#c3c1b9;--yellow:#ffca4b;--mint:#90e5d0;--red:#ff9e82;--up:#393d51}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--bg);font:16px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif;text-wrap:pretty}
+h1,h2,h3,p,ul{margin:0}button,input,select{font:inherit;color:inherit}
+button,a,select{touch-action:manipulation}button,select{cursor:pointer}
+button,input,select{border:1px solid var(--line);background:var(--panel);border-radius:4px;min-height:44px;padding:7px 14px}
+button:hover,select:hover{border-color:var(--yellow)}
+button[aria-pressed=true],.prime{color:var(--bg);border-color:var(--yellow);background:var(--yellow);font-weight:bold}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+[hidden]{display:none!important}
+a{color:var(--mint);text-underline-offset:4px}
+main,header,footer{width:min(1180px,92%);margin:auto}
+body:before{display:block;content:"";height:6px;background:repeating-linear-gradient(130deg,var(--yellow) 0 9px,transparent 9px 17px)}
+header{padding:27px 0 0}.top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:space-between}
+.kicker,.indexNo{color:var(--yellow);font-size:14px;font-weight:700;letter-spacing:.08em}
+.aux,small,footer{font-size:14px;color:var(--muted)}.aux{font-variant-numeric:tabular-nums}
+h1{font-size:clamp(32px,4vw,52px);line-height:1.27;letter-spacing:.015em;margin:15px 0 8px}
+h2{font-size:clamp(21px,3vw,27px);line-height:1.45}h3{font-size:19px;line-height:1.5}
+.lead{color:var(--muted);font-size:16px}
+nav{display:flex;gap:clamp(12px,3vw,40px);border-bottom:1px solid var(--line);margin-top:20px}
+nav button,nav button[aria-pressed=true]{background:none;padding:12px 0 10px;font-weight:bold;border:0;border-bottom:3px solid transparent;border-radius:0}
+nav button[aria-pressed=true]{color:var(--yellow);border-color:var(--yellow)}
+nav button:hover{color:var(--yellow)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0 10px}
+.bar input{flex:1;min-width:160px}.bar select{min-width:170px}.bar input::placeholder{color:#bbbcc6}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted);flex-wrap:wrap}.sub b{color:var(--text)}
+.set{margin-top:24px}
+.set-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:28px 0 12px}
+.set-title h2{border-left:4px solid var(--yellow);padding-left:11px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+article{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-width:0;break-inside:avoid}
+article h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+article .head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.head button{padding:6px 10px;min-width:75px;font-size:14px}
+.indexNo{font:600 18px/1.4 Consolas,monospace;letter-spacing:.02em}
+.reco{color:var(--mint);font-size:13px;font-weight:400;white-space:nowrap}
+.ex{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;font-size:15px;color:#dcd9ce}
+.ex b{color:var(--mint);margin-right:.65em;font-size:14px}
+.picked{padding:10px 16px;background:var(--panel);margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.picked strong{color:var(--mint);font-size:14px}.picked input{flex:1;min-width:min(100%,195px);background:var(--bg)}
+.empty{font-size:17px;padding:32px 0;color:var(--muted)}
+#cases,#critique{max-width:940px;margin:22px auto}
+#case-tabs,.options,.variation{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#case-tabs{margin:14px 0}
+.variation{padding:14px 0 0;border-top:1px solid var(--line)}
+.variation>span{color:var(--muted);margin-right:3px}
+.options button{flex:1 1 155px}
+.scene{padding:clamp(14px,3vw,28px);gap:18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.fact{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:14px;background:var(--bg);font-weight:600;min-width:0}
+.fact small{font-weight:400}.fact b{font-size:19px;line-height:1.4}
+.fact:last-child b{color:var(--mint)}
+.feedback{padding:16px 18px;border-left:4px solid var(--mint);background:var(--bg)}
+.feedback[data-bad=true]{border-left-color:var(--red)}
+.feedback b{display:block;color:var(--mint);font-size:18px;margin-bottom:4px}
+.feedback[data-bad=true] b{color:var(--red)}
+details{font-size:15px;color:var(--muted)}summary{cursor:pointer;color:var(--text);padding:7px 0}
+#debates{margin:15px 0;display:grid;gap:12px}
+#debates article{gap:6px}.loss{color:var(--red);font-weight:700;margin-right:.7em}.win{color:var(--mint);font-weight:700;margin-right:.7em}
+.pickHint{color:var(--muted);font-size:14px;line-height:1.55}
+footer{margin-top:38px;padding:18px 0 32px;border-top:1px solid var(--line)}
+footer>.top{align-items:baseline}
+@media(max-width:800px){.grid{grid-template-columns:1fr}nav{justify-content:flex-start}article{padding:15px 16px}.bar>*{flex:1 1 auto}.bar input{flex-basis:100%}.bar select{flex:1 1 100%}.set-title{gap:5px}.bar button{font-size:14px;padding:6px 10px}header{padding-top:18px}}
+@media(max-width:510px){nav{justify-content:space-between;gap:5px}nav button{font-size:14px}.kicker,.aux{font-size:12px}#case-tabs{gap:6px}#case-tabs button{padding:5px 7px;font-size:14px;flex:auto}.options button{flex-basis:100%}.fact{flex-direction:row;justify-content:space-between;align-items:center;padding:10px}.fact b{font-size:16px}.facts{grid-template-columns:1fr}.variation span{flex-basis:100%}.variation button{padding:6px 9px}.set-title small{display:block;width:100%}.head h3{font-size:17px;gap:6px}.head button{padding:4px;min-width:65px}.scene{gap:14px}.lead{font-size:15px}}
+@media print{body{background:white;color:#222}*{color:#222!important;background:none!important;border-color:#aaa!important}nav,.bar,.picked,.head button,footer{display:none}.grid{display:block}article{margin-bottom:12px}}
+</style>
+<header>
+<div class="top"><span class="kicker">废弃医院　/　战斗改版 60 案</span><span class="aux">讨论稿　2026.12.19</span></div>
+<h1>这一枪，留给谁？</h1>
+<p class="lead">六组独立想法，每个只改一条规则。先看能怎么打，再看什么情况会让你改主意。</p>
+<nav aria-label="查看内容"><button data-mode="library" aria-pressed="true">挑选 60 案</button><button data-mode="cases" aria-pressed="false">推演 3 局</button><button data-mode="critique" aria-pressed="false">对抗讨论</button></nav>
+</header>
+<main>
+<section id="library" aria-label="候选玩法">
+<div class="bar">
+<select aria-label="选择主题" id="category"><option value="-1">全部主题</option></select>
+<input type="search" id="q" aria-label="按编号或关键词查找" placeholder="搜编号或词，如 12、招架">
+<button id="recommend" aria-pressed="false">先试这 6 个</button>
+<button id="kept" aria-pressed="false">只看已选 (0)</button>
+</div>
+<div class="sub"><span aria-live="polite" id="count"></span><span>可按编号继续讨论。挑选只留在本页，刷新会清空。</span></div>
+<div class="picked" hidden id="picked"><strong>已选编号</strong><input readonly aria-label="已选方案编号" id="codes"><button id="selectCodes">选中编号</button></div>
+<div id="deck"></div>
+</section>
+<section id="cases" hidden>
+<h2>只换一个条件，再做一次决定</h2>
+<p class="lead">每题只算眼前这次选择和已知返程，不推算整场胜率。所有数字均为试算。</p>
+<div id="case-tabs"><button data-scene="0">检验科</button><button data-scene="1">急诊室</button><button data-scene="2">院门前</button></div>
+<article class="scene">
+<div><div id="caseIndex" class="kicker"></div><h2 id="prompt"></h2></div>
+<p id="story"></p>
+<div class="facts" id="facts"></div>
+<div class="variation" id="variation"></div>
+<div class="options" id="choices"></div>
+<div class="feedback" id="report" role="status" aria-live="polite"></div>
+<details><summary>查看结算前提</summary><p id="assumptions"></p></details>
+</article></section>
+<section id="critique" hidden><h2>为什么有些想法经不起第二次玩？</h2><p class="lead">三组分别提出玩法，再请另外一组找出熟手会反复利用的漏洞。这里留下 7 次争论。</p><div id="debates"></div><h2>哪些可以一起试？</h2><div id="kits" class="set"></div></section>
+</main>
+<footer><div class="top"><span>独立纸面试案，未经实机平衡验证。试用射线时，1 对 3、2 对 4 视作两列。</span><a href="../战斗系统.md">阅读完整讨论稿</a></div></footer>
+<script>
+"use strict";
+const ideas=[["余弹穿透","精准射击打死前排，剩余伤害穿到同列后排。也可直接瞄后排。","前排 2 血，后排 16 血，18 点一枪双杀。前排变 3 血，若没人补枪，就直接打掉将喷吐的后排。"],["拆开点射","10 点点射可拆成先打 5，击杀后才在轮末另选目标补 5。射手受控就丢第二枪。","两只各剩 5 血，第二只这轮已动过，拆开收。眼前有只 8 血撕咬者马上出手，就一次打完。"],["打空弹匣","主枪两发可连打，打空要花一手装填。手枪始终能用。","眼前 18 血，单发 10，连打能保人。护士来得及补 8，就留一发防下一波。"],["借后坐力退步","重枪开火后退一位，身后没空位就只能换枪。","2 位被撕咬锁定时，开火退到 3 位，顺便躲咬。下一手得守在前排接担架，就用手枪。"],["退掉首发","两发特种弹按顺序装好。允许丢掉第一发，立即打第二发，丢掉的这趟拿不回。","两只残血挤在一起，退掉破甲弹用散弹。若下一房是铁甲巨型，就用副枪慢慢收。"],["引它转盾","防暴尸只挡一列的子弹。从另一列挨第一枪后，它会转盾朝向射手，每轮只转一次。","盾挡住左列狙击手，先让右列护士开枪骗它转身。盾已朝右，就别让左列弱枪抢在狙击手前面。"],["推开还是撞伤","盾推本身不扣血。身后空就把前怪推到同列后排，后面有怪则两只各撞 3 点，留在原位。","前后各 3 血，直接撞。前怪还有 8 血且就要咬人，先清后怪再推，才能让它够不着。"],["把两只钉在一起","钉枪把两只相邻怪暂时连住，移动时一起走。只要有一只挪不动，另一只也走不了。","钉两只轻尸方便一次拉近。面对会跳的怪，就把它和推不动的巨型钉在一起。"],["只封移动","放弃点射的伤害，封住目标这一次位移，连带阻止必须起跳的招式。原地攻击仍然有效。","跳尸扑护士时压住它。战士的刀够不着跳尸，而它正要跳进射程，就放它过来。"],["打碎地板","带裂纹的格子被重弹命中会塌陷。站在坑里的人仍可开枪，但进出要花一手攀爬。","把冲锋怪困在坑里。喷吐者站在那儿却别打塌，否则战士也拖不出来。"],["两枪合一","两人把射击合在慢枪手的时点，只扣一次护甲。等候时有人被控，那一枪就没了。","两发 10 打每击减 6 的护甲，分打共 8，合打 14。怪夹在两人中间出手且只剩 4 血，快枪自己收。"],["把盾留给下一击","准备招架时可以指定先挡哪一击，排在它前面的攻击放过。攻击被取消，保留的盾可能白留。","喷吐先到、猛砸随后。能承受感染时保留盾挡砸，保住后两手。离尸变只差一口时先挡喷吐。"],["盾留在原地","战士招架后被队友换离原位，可把剩余盾值留给接位者挡一次。战士随即失去这部分防护。","让要接管门口的护士吃到盾。下一拳还追着战士走，就把盾带在身边。"],["接过投掷物","爆破手用一手备好震撼弹，递给还没动的邻位队友。接手者用自己的行动投出，前排接手能近抛到 1A。","爆破手够不到 1A，交前排战士近抛能断招。若战士排在巨型后面，就由爆破手先控别的怪。"],["一起补位","队友阵亡或转敌留下空位，空位后方所有人可立即一起前进一步，不能只挑一个。","2 位空了，能把 3 位战士送入盾击距离。若 3 位是要用急救的护士，就留下空位。"],["从侧门进场","一名队员缺席首轮，下轮从对面行动一次，敌人前后排对他颠倒，然后归队。","用战士绕后砍 4A。若开局两只撕咬者都要抢先出手，就让他正面顶住。"],["拖离火线","队友花一手把受控者拖走。本轮敌我双方都选不到被拖走的人，下轮归位，控制仍在。","三条攻击线指向同一伤员就拖。护士马上能给他急救，且只会挨一次抓挠，就先让他留下。"],["两人扣住地锚","一人花一手将两名相邻队员固定到轮末。两人免受拖拽，也无法主动换位。","眼看护士要被拽去前排就扣。旁边的爆破手靠换位躲咬时，别把两人都钉死。"],["绷带交接","护士可一手回 12 血，或先止血回 6，再让伤员花自己一手缠好，总共回 24。","战士暂时够不着想打的目标，接着缠。下一手必须盾击时，让护士一次包好。"],["实战带徒","老兵一趟可花一手示范，新人用自己的位置和行动施展该招。成功回营后新人有一次机会用它换掉旧招。","队里缺远射，就让新人学会补后排。若要换掉的是唯一的急救，就只在当场借用。"],["抢占空位","标有前冲箭头的后怪见到本列前位空出就立刻补上，出手时点不变。本轮旧招重查射程，下轮用更危险的贴身招。","杀前怪让喷吐者挤上来，这口喷吐会落空。若候补已预告能从全位发动的扑抓，前压只会让它下轮更凶，就暂留前怪。"],["喂食腐者","受伤的食腐者轮到出手时，若身边有新尸体，会先吞一具回血，放弃原扑咬。满血时只扑人。","队友再挨一口就尸变，先擦伤食腐者、再杀杂兵喂它。若食腐者已经残血，就先补掉它。"],["缝合双尸","缝线连接的两怪平分每次伤害，奇数多出的 1 点算给被瞄准者。可花一手割线。","战士够不到后排时，砍前排也能收掉 6 血后怪。后怪剩 10 血且马上喷吐，先割线再用 18 点直射。"],["沉睡的第三只","沉睡者没受伤就不参战，可以直接清场离开。它身下的可选补给只有叫醒它才能拿。","两只残血挨着沉睡者，分开点杀保平安。若缺绷带又有控制可用，就用范围攻击一起叫醒。"],["半血蜕壳","第一次跌到半血，甲壳脱落，旧控制也一同解除。造成蜕壳的这击先结算伤害，再上新控制。","先让重枪打脱壳再控制。如果它本已被控、护士还要救人，就暂时停火，别帮它脱身。"],["尸体挡下一枪","大块头死后倒在本列，拦住双方下一次直射，随后散开。投掷物越得过去。","先杀大块头挡住敌方喷吐。若它身后正有自爆者，先让狙击手打后排，免得自己堵枪。"],["火沿接触传递","着火者行动结束时把火传给预告所指的接触者，双方都能被点燃。","先点快怪可在一轮内传给慢怪。快怪马上要扑到伤员身上，就改点慢怪，或先把两边分开。"],["寄生虫换宿主","宿主死亡，寄生虫跳到箭头指向的邻怪，强化它下一击。没有邻怪就随宿主消失。","别把虫送给正在蓄力的巨型。若旁边是受控的残血小怪，先让它接虫，再一起解决。"],["第一枪会招反扑","伏击尸每轮首次受伤没死，会立即反扑一次。它受控时无法反扑。","能秒就用重枪。若一定要挨一次，先让能扛的枪手引掉反扑，再让残血同伴开火。"],["偷吃甲壳","剥甲尸行动时会撬走邻怪的一块护甲，装到自己身上。身旁没甲可偷时才攻击。","把铁皮怪拖到它旁边，借它拆甲。若剥甲尸才是本轮要杀的目标，就先把两只分开。"],["模仿尸群口令","已感染者能辨认准备应答的护卫。花一手模仿号令，让它立刻放下盾，但它下次追击模仿者。","后排能在护卫扑来前击杀它，就让感染者开口。若射手正被控，就别把追击引给伤员。"],["咬痕还有救","仅有一种浅咬会先扣血，把首次感染推迟到伤者下次能行动时。届时自救或同伴提前花一手包扎可免感染，第二口会让它立即发作。","眼前只剩一只就先包扎。另一只撕咬者马上要动，先杀它，让伤者稍后自救。"],["一支药分给两人","战斗中，护士可以花一手把一支药分给两名已感染者，各降 5 个百分点。整支自用仍降 10。","还有 3 步，两个 88% 分药都能以 98% 抵达。若变为 93% 和 83%，整支留给前者，两人到达时都是 98%。"],["先拆掉自己的雷管","爆破手还清醒时可花一手拆掉引信，这趟不能再用爆炸技能，尸变后也不会自爆，仍会扑抓。","他已 96% 且没有药，宁可先拆。若这一发能立刻消灭唯一威胁，又能给他留药，就保留火力。"],["封进袖口的药","出发时可锁一支给指定队员，仅在他受控无法自救、非致死一击将令他尸变时自动减 10 个百分点。仍达 100% 就转敌。","唯一护士可能连吃控制时为她预留。四人平均分担风险时保留公共库存，别让药锁错人。"],["先护住哪一面","防护服只剩一块完整护片。入战时选护面挡一次喷溅感染，或护臂挡一次咬伤感染，生命伤害照扣。","有狙击手能先收掉喷吐者就护臂。狙击手要绕后缺席首轮时改护面。"],["背着伤员走","战士每趟可在战斗中花一手背起同伴。清场后立即过门，伤员免下一格的恶化，若进门又遇敌，战士得用首个行动把人放下。","下一格是院门，背走 96% 的伤员。下一格有两只快怪，若有药就先用药，让战士空手进门。"],["临界时交接职责","队员可在清醒时把本趟未用的地图工具交给邻位。要花一次行动，交出去后自己也不能再用。","狙击手下格可能尸变，就把侦察仪留给新人。若眼前这一枪能拦住最后一口，先开枪保住本人。"],["把飞溅引向空位","携毒尸被远程击杀时，毒囊溅向对面同列最前一人。此战允许横推换列，近战收尾则能封住毒囊。","本列两人都接近尸变，先把它拖到战士面前近战收尾。若队里只剩两人、另一列全空，就推过去直接射杀。"],["接通隔离脉冲","隔离室的脉冲让所有已感染者各跳过下一手，包括丧尸和已染病的队友。机器每场只能启动一次。","剩下的健康枪手足够清场时按。若唯一能在限时内拆掉炸弹的爆破手也感染了，就忍住。"],["隔窗先开一枪","观察窗两侧互不可打。花一枪打穿玻璃射向邻房，那里幸存的射手从下一次行动起能隔窗还击。","18 点能杀窗后 16 血喷吐者，就提前清掉。若对方强化到 21 血，眼前还在混战，就别把两场仗连起来。"],["一条线供两间房","首轮可把备用电接给本房手术灯，照出后排，或接给下间房的电网，挡住入场第一扑。","这间都是前排就把电送走。后排有只藏在暗处的治疗尸，就先亮灯断掉治疗。"],["担架换手","两名相邻队员抬担架时只能用单手动作。花一手交给邻兵，就能腾出一个人用双手武器。","后排要喷吐，先解放狙击手。巨型正要砸下来，就把战士的双手腾给重盾。"],["把补给先送回营","首轮尚有电时，可花一手用气动管把一包普通物资送回营地。此后即便团灭也保住这包，沿途则用不了。","前面还有首领、营地又缺绷带，可以提前送存。若护士刚倒下，就把绷带留在身边，用这一手先杀怪。"],["活体取样","特殊试验体第一次有效行动就会毁掉可选样本。先控住它，再让护士趁它活着花一手取样。每份只能拿一次。","狙击手一枪能清掉两只威胁，护士就去取。若还漏一只会让队员尸变的怪，就让护士补枪。"],["别炸坏背包","背物资的丧尸被爆炸波及，包内物资就报废。子弹和近战都能保包，开火前显示波及范围。","两只各剩 8 血，破片弹能一手双杀。若包里恰有返程缺的绷带，就分两枪处理。"],["拆掉开路炸药","已侦察到一面可炸的捷径墙时，爆破手也可把同一份炸药当场拆成一次额外震撼弹，二者只能选一。","若绕路多两步就会尸变，把炸药留给墙。若这轮不控住怪就要死人，先拆掉救急。"],["安全梯只送走一人","任务中段，花一手放下单人救援梯。离队者活着回营但没有本次成长，任务物留给其余人。","无药时先送走临界老兵。若他是下一场唯一能挡重击的人，宁愿用掉一支药带他继续走。"],["药箱在传送带上","药箱每次经过一个人身边，他可用这一手拿走。放过就传到下一人，经过末位还没人拿就掉进焚化炉。","护士正忙救人就让箱子继续走。若后面只剩被控的战士，就让护士现在拿。"],["让谁留守后门","守住两波的间隙，可以指定一人用下一波的首个行动关侧门。不关就多打一只预告过的敌人。","下波有贴身快怪，让后排去关。若新来的普通怪正好会挤进破片弹覆盖的空位，就让它进来。"],["隔栏遇见首领","去程首领只在栏杆后露面一轮。打掉的血保留到返程决战，每枪都要放眼前杂兵多活一会儿。","多打一枪能让返程直接收掉首领，就先削血。若本轮撕咬会造成首次感染，长路上先救队友更值。"],["血库争夺","首领每次行动吸掉一袋血回血。可以提前打破血袋断供，剩下的完整血袋是战后奖励。","能控住抢杀，就一袋都别碰。火力不够时，先打破它下一袋要用的血。"],["交叉输血","首领和一只随从接上管子，打任何一方，伤害全部转给另一方。花一手拔管就恢复正常。","战士只够得着前排，留管就能借随从砍首领。若下次要断掉随从的致命攻击，先拔管或反打首领。"],["电梯配重","一人花一手把配重推向前排或后排，低侧下一轮躲过扫射，同时打不到高处。","把受伤的后排降下来躲扫射。若狙击手能抢先打死高处枪手，就把后排留在上面。"],["锅炉换向","下一轮蒸汽同时冲刷双方前排。花一手转阀，改为同时冲刷双方后排。","我方战士能挡，敌方两只贴脸，就别动阀。敌方只剩后排，先挪开我方伤员再转阀。"],["等它张嘴","吞噬者张口攻击时才露出库房钥匙，打断会让它把钥匙咽下。可预留一个人的行动，在它张嘴时取走。","有人能挡住这一口，值得放它出招。被咬的人接近尸变，就放弃钥匙直接打断。"],["抢救两张病床","两只怪分别要拖走电工和向导。即时救电工可开灯，救向导能看清返程敌情。谁都可能救下，谁都可能失去。","有侦察能力就优先救电工。若能把两只拖人怪挤到同一排，范围控制还能把两人都救下。"],["保住下一趟的灯","发电机为首领的盾供电。一枪击毁即可拆盾，两个人手动断电才保得住设备。下趟回到医院时，完好的设备能照明。","战友濒死就开枪。满员且能扛住下一击就分工断电，省得回营后再花物资维修。"],["巢里留下哪一种","头目的两枚巢卵会改变下一趟本区的一支敌群。提前拆掉一枚就当场孵出对应幼体，占普通空位，不给额外掉落。","这趟枪手齐，先处理怕远射的幼体，给下趟近战队减压。眼前已险，就留下它改天再打。"],["记住上一招的首领","首领每轮末只学会抵抗本轮最后一次伤害的类型，下一轮结束后替换。","下轮要靠狙击手收尾，这轮最后用近战。若特地留一刀会让小怪先咬人，就先开枪，再换打法。"]],cats=[["开枪与站位","同一枪打谁，下一枪从哪里打？","射线与弹匣"],["小队配合","这次机会该留给哪位队友？","站位与时机"],["尸群反应","一只怪倒下，会帮到谁？","击杀与连锁"],["感染与救人","现在救、晚点救，还是换个人冒险？","风险与承诺"],["搜索与返程","这场省下的一手，能在下间房做什么？","房间与收益"],["特殊遭遇","换一个要保护的东西，第一枪还一样吗？","首领与目标"]],first=[1,7,12,21,33,45],debates=[["让最后补刀的人下场最慢","每场都留一只残血，等慢战士来收，顺便刷治疗。","删掉常规惩罚。第 50 案让玩家明确指派谁去关门。"],["扶枪能让被控者再打一枪","狙击手速度 9 已跳过，护士速度 7 再把人扶起，会绕过控制。若只准打 5 点，护士自己能打 8。","删掉普适扶枪。保留第 17 案，能救人但不给额外输出。"],["伤害溢出就打碎背包","18 点穿过 2 血目标，剩下 16 点到底算穿透还是过量？同一枪有两套解释。","改看攻击方式。第 46 案只有爆炸毁包。"],["食腐者看见尸体就吃","满血也会进食，反复喂剩血小怪就能让它全程不攻击。","改成受伤才吃。第 22 案让擦伤敌人也成为一项选择。"],["临界感染提前看到下轮行动","看完预告再打针，情报已经白拿。下一轮谁会受伤也未必已经确定。","改成第 31 案。看懂谁在应答，想干预就要花行动并引来追击。"],["拆掉地图炸药随时换一次强控","这张图没有可爆破的路时，人人都能白拿一颗震撼弹。","第 47 案只在看得见两条路线代价时试，墙已开或没有墙就不出这道选择。"],["剩最后一只活体，随时都能采样","把战斗拖到技能冷却结束，控制后拿走，变成每场的收尾手续。","第 45 案给试验体一次明确的毁样动作，优先级由出手时点决定。"]],bundles=[["先教一列","01 + 07 + 21","先让玩家看到子弹穿过前排。下一间让他选择先清掉后怪腾出空位，还是直接让两怪相撞。第三间才加补位箭头。单发穿透先结算，再处理补位。","只换后排是喷吐者还是近战怪，看玩家是否会主动留前排。"],["再教救人","12 + 33 + 45","先学把盾留给指定攻击。随后让护士在分药、补枪和取样之间只做一件。给出能走到哪一格的预览。","把剩余路程从两格改到三格，看玩家是否愿意放弃可选标本。"],["打完还能改计划","41 + 47 + 51","隔窗看见返程守敌，今天提前打还是把火力留在眼前？第二次才加入一份能炸墙的炸药。首领只在熟悉后露面。","只改捷径能省的路程，看玩家是否重选那一枪和那份炸药。"]];
+
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),press=(el,b)=>el.setAttribute('aria-pressed',String(b));
+function el(tag,txt,cls){
+ const p=document.createElement(tag);
+ if(cls)p.className=cls;if(txt!=null)p.textContent=txt;return p;
+}
+function line(tag,lead,desc,cls){
+ const p=el(tag);p.append(el('b',lead,cls),document.createTextNode(desc));return p;
+}
+function mode(id) {
+ if(!['cases','critique','library'].includes(id))id='library';
+ for(const b of document.querySelectorAll('[data-mode]')){
+  const on=b.dataset.mode===id;press(b,on);$(b.dataset.mode).hidden=!on;
+ }
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode(b.dataset.mode);location.hash=b.dataset.mode});
+window.addEventListener('hashchange',()=>mode(location.hash.slice(1)));
+mode(location.hash.slice(1));
+const picked=new Set();
+let onlyPicks=false,onlyTop=false;
+cats.forEach(([name],k)=>$('category').add(new Option(pad(k*10+1)+'–'+(k+1)*10+'　'+name,k)));
+function updatePicked(){
+ $('picked').hidden=picked.size===0;
+ $('codes').value=[...picked].sort((a,b)=>a-b).map(pad).join('、');
+ $('kept').textContent='只看已选 ('+picked.size+')';
+}
+function show(){
+ const q=$('q').value.toLowerCase().trim(),cat=Number($('category').value);
+ const deck=$('deck');deck.replaceChildren();
+ press($('recommend'),onlyTop);press($('kept'),onlyPicks);
+ let hits=0;
+ cats.forEach(([label,question],k)=>{
+  if(cat!==-1 && cat!==k)return;
+  const group=el('section',null,'set'),grid=el('div',null,'grid'),heading=el('div',null,'set-title');
+  heading.append(el('h2',label),el('small',question));
+  ideas.slice(10*k,10*k+10).forEach(([title,rule,example],i)=>{
+   const no=10*k+i+1,featured=first.includes(no);
+   if((onlyPicks&&!picked.has(no))||(onlyTop&&!featured))return;
+   if(q && (/^\d+$/.test(q)?no!==Number(q):![label,title,rule,example].join(' ').toLowerCase().includes(q)))return;
+   const a=el('article'),head=el('div',null,'head'),h=el('h3');
+   h.append(el('span',pad(no),'indexNo'),document.createTextNode(title));
+   if(featured)h.append(el('span','先试','reco'));
+   const b=el('button');
+   function refresh(){
+    const chosen=picked.has(no);press(b,chosen);b.textContent=chosen?'✓ 已选':'+ 选入';
+    b.setAttribute('aria-label',(chosen?'取消选择 ':'选入 ')+pad(no)+' '+title);
+   }
+   b.onclick=()=>{
+    if(picked.has(no))picked.delete(no);else picked.add(no);
+    refresh();updatePicked();if(onlyPicks)show();
+   };
+   refresh();head.append(h,b);
+   const e=line('p','换个局面',example);e.className='ex';
+   a.append(head,el('p',rule),e);grid.append(a);hits++;
+  });
+  if(grid.childElementCount){group.append(heading,grid);deck.append(group)}
+ });
+ $('count').textContent='显示 '+hits+' / 60 案';
+ if(!hits)deck.append(el('p',onlyPicks&&!picked.size?'还没选入方案。再按一次「只看已选」，回到全部候选。':'没有符合条件的方案。可以切换主题或清空搜索。','empty'));
+ updatePicked();
+}
+$('codes').onclick=()=>{$('codes').select()};
+$('selectCodes').onclick=()=>{$('codes').focus();$('codes').select()};
+$('q').oninput=show;$('category').onchange=show;
+function setLimit(top){
+ onlyTop=top?!onlyTop:false;onlyPicks=top?false:!onlyPicks;
+ $('q').value='';$('category').value='-1';show()
+}
+$('recommend').onclick=()=>setLimit(true);$('kept').onclick=()=>setLimit(false);show();
+debates.forEach(([title,against,verdict],i)=>{
+ const a=el('article');a.append(el('h3',pad(i+1)+'　'+title),line('p','反例',against,'loss'),line('p','取舍',verdict,'win'));$('debates').append(a)
+});
+bundles.forEach(([name,nos,teach,test])=>{
+ const a=el('article');a.append(el('h3',name+'　'+nos),el('p',teach),line('p','观察',test,'win'));$('kits').append(a)
+});
+
+const travel=(x,steps=3)=>{
+ const to=Math.ceil((100-x)/5);
+ return to<=steps?'第 '+to+' 格尸变':(x+steps*5)+'% 到院门'
+};
+const trials=[
+{
+place:'检验科　/　01 + 45', title:'护士还有空拿标本吗？',
+story:'2A 普通怪挡在 4A 喷吐者前，两只都盯着同一名伤员。狙击手先动，护士随后。打死前怪后，子弹把剩余威力带给后怪。护士能拿一次额外标本，或补一枪。',
+facts:i=>[['狙击手','18 点伤害'],['前怪 → 后怪',(2+i)+' 血 → 16 血'],['伤员感染','97%']],
+key:'只改前怪生命',states:['2 血','3 血'],
+moves:['穿透，护士取样','直射后怪，护士清前怪','穿透，护士补后怪'],
+assumptions:'当前只有这两次我方行动。喷吐增加 12 个百分点，抓挠增加 3 个百分点，任意一击都足以让伤员尸变。护士手枪能打 2A，打 4A 用全位应急射击。3A 试验体已受控，过了这轮就拿不到它的可选样本。本题不叠加尸体挡枪或补位。',
+evaluate(i,m){
+ if(m===1)return [false,'两只清掉，错过标本','18 点直杀后怪。护士用 8 点手枪解决剩下的 '+(2+i)+' 血前怪，取样机会用完。'];
+ if(!i)return [false,'两只清掉，标本到手','前怪吃掉 2 点，余下 16 点刚好击杀后怪。护士这一手完整保留下来。'];
+ return m===0?[true,'拿到标本，伤员尸变','剩下的 15 点只把喷吐者打到 1 血。护士取样后，喷吐使伤员从 97% 达到尸变线。']:[false,'两只清掉，错过标本','后怪还剩 1 血。护士用 5 点应急射击收掉它，没空取样。']
+}},
+{
+place:'急诊室　/　12',title:'战士的盾，先挡哪一下？',
+story:'先喷吐，后猛砸。战士有 12 点招架，队友另留 4 点只补猛砸。猛砸只要打穿就会让战士跳过两次行动。下轮还想让他救人。',
+facts:i=>[['先喷吐','8 伤 · 12 感染'],['再猛砸','16 伤 · 6 感染'],['战士感染',(70+i*10)+'%']],
+key:'只改战士起始感染',states:['70%','80%'],moves:['按顺序挡','放过喷吐，合挡猛砸'],
+assumptions:'战士在 2 位，生命足够。队友已准备招架，尚可协防一次。逐击按穿透比例计算感染。只比较这两击，清场后回院门还剩 3 格，每格增加 5 个百分点，无药、无其他受击。',
+evaluate(i,m){
+ const start=70+10*i,gain=m===0?Math.round(6*(16-4-4)/16):12;
+ const now=start+gain, end=travel(now);
+ return [now+15>=100,'失去 8 血 · '+end,(m===0?'喷吐全挡，猛砸有 8 点打穿。跳过两次行动。':'喷吐全吃，猛砸被完全挡住。两次行动都保住。')+'感染 '+start+'% → '+now+'%，还要走 3 格。']
+}},
+{
+place:'院门前　/　33',title:'同一支药，给一个人还是两个人？',
+story:'两名队员都已感染。还要走 3 格，每格增加 5 个百分点。护士可花一次行动分药，两人各降 5 个百分点。整支自用能降 10 个百分点，不占用护士的行动。',
+facts:i=>[['甲的感染',(88+5*i)+'%'],['乙的感染',(88-5*i)+'%'],['共同库存','1 支抑制剂']],
+key:'只改感染分布',states:['88% 和 88%','93% 和 83%'],moves:['平分给两人','整支给甲','整支给乙'],
+assumptions:'药可在跨格前用完，护士有一次行动可用于分药。没有其他治疗、受伤或绕行。两人的病程独立推演到第一次转敌或院门，不继续推演转敌后的战斗。100% 立即尸变，在院门也一样。',
+evaluate(i,m){
+ const a=88+5*i-[5,10,0][m],b=88-5*i-[5,0,10][m],bad=Math.max(a,b)+15>=100;
+ return [bad,bad?'至少一人无法安全抵达':'两个人都能到院门','甲用药后 '+a+'%，'+travel(a)+'。乙用药后 '+b+'%，'+travel(b)+'。'+(m===0?'消耗护士一手。':'保留护士这一手。')]
+}}
+];
+let scene=0,variant=0,move=-1;
+function renderTrial(focus){
+ const t=trials[scene];
+ document.querySelectorAll('[data-scene]').forEach(b=>press(b,Number(b.dataset.scene)===scene));
+ $('caseIndex').textContent=t.place;$('prompt').textContent=t.title;
+ $('story').textContent=t.story;$('assumptions').textContent=t.assumptions;
+ $('facts').replaceChildren();
+ t.facts(variant).forEach(([l,v])=>{
+  const f=el('div',null,'fact');f.append(el('small',l),el('b',v));$('facts').append(f)
+ });
+ $('variation').replaceChildren(el('span',t.key));$('choices').replaceChildren();
+ t.states.forEach((s,i)=>{
+  const b=el('button',s);b.id='v'+i;press(b,i===variant);
+  b.onclick=()=>{variant=i;if(!scene&&!i&&move===2)move=-1;renderTrial(b.id)};$('variation').append(b)
+ });
+ t.moves.forEach((s,i)=>{
+  if(!scene&&!variant&&i===2)return;
+  const b=el('button',s);b.id='m'+i;press(b,i===move);
+  b.onclick=()=>{move=i;renderTrial(b.id)};$('choices').append(b)
+ });
+ const r=$('report');r.replaceChildren();
+ if(move===-1){r.dataset.bad='false';r.textContent='选一种打法看结果。改动上面的条件，可以对比同一选择的后果。'}
+ else{const [bad,title,why]=t.evaluate(variant,move);r.dataset.bad=String(bad);r.append(el('b',title),el('p',why))}
+ if(focus&&$(focus))$(focus).focus({preventScroll:true})
+}
+document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{
+ scene=Number(b.dataset.scene);variant=0;move=-1;document.querySelector('details').open=false;renderTrial()
+});
+renderTrial();
+</script>
+</html>

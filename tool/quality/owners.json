@@ -1,0 +1,197 @@
+{
+  "Journey.at": [
+    "HospitalRoutes",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Journey.from": [
+    "HospitalRoutes",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Journey.steps": [
+    "HospitalRoutes",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Journey.seal": [
+    "HospitalRoutes",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Journey.held": [
+    "HospitalRoutes",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Journey.doses": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Journey.bandages": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Journey.used": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Journey.rate": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Site.claimedIds": [
+    "HospitalPoints",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Site.inspectedIds": [
+    "HospitalPoints",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Site.searched": [
+    "HospitalPoints",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Site.person": [
+    "HospitalRoutes",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Site.visits": [
+    "HospitalRoutes",
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "Person.inf": [
+    "HospitalRoutes",
+    "HospitalCampaign",
+    "HospitalCombat",
+    "HospitalExamples"
+  ],
+  "Person.wrapped": [
+    "HospitalRoutes",
+    "HospitalCampaign",
+    "HospitalCombat",
+    "HospitalExamples"
+  ],
+  "Person.hp": [
+    "HospitalCampaign",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalExamples",
+    "HospitalCombat"
+  ],
+  "Person.dead": [
+    "HospitalCampaign",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalExamples"
+  ],
+  "Person.turned": [
+    "HospitalCampaign",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalExamples"
+  ],
+  "Person.level": [
+    "HospitalCampaign",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalExamples"
+  ],
+  "Person.gear": [
+    "HospitalCampaign",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalExamples"
+  ],
+  "HospitalCampaign.bandages": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "HospitalCampaign.kits": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "HospitalCampaign.wins": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "HospitalCampaign.staff": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "HospitalCampaign.seats": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "HospitalCampaign.records": [
+    "HospitalCampaign",
+    "HospitalExamples"
+  ],
+  "HospitalCampaign.state": [
+    "HospitalCampaign",
+    "HospitalRoutes",
+    "HospitalCombat",
+    "HospitalExamples"
+  ],
+  "Defence.guard": [
+    "HospitalCombat",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalRoutes",
+    "HospitalExamples",
+    "HospitalCampaign"
+  ],
+  "Defence.cover": [
+    "HospitalCombat",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalRoutes",
+    "HospitalExamples",
+    "HospitalCampaign"
+  ],
+  "Defence.cooldown": [
+    "HospitalCombat",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalRoutes",
+    "HospitalExamples"
+  ],
+  "Fight.round": [
+    "HospitalCombat",
+    "HospitalTurns",
+    "HospitalExamples"
+  ],
+  "Fight.order": [
+    "HospitalCombat",
+    "HospitalTurns",
+    "HospitalExamples"
+  ],
+  "Fight.seed": [
+    "HospitalCombat",
+    "HospitalTurns",
+    "HospitalExamples"
+  ],
+  "Hostile.hp": [
+    "HospitalCombat",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalExamples"
+  ],
+  "Hostile.shield": [
+    "HospitalCombat",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalExamples"
+  ],
+  "Hostile.stun": [
+    "HospitalCombat",
+    "HospitalActions",
+    "HospitalTurns",
+    "HospitalExamples"
+  ]
+}

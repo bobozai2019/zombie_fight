@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两短一长 · 医院的两次救援</title>
+<style>
+:root{color-scheme:dark;--bg:#181923;--panel:#272a3b;--rim:#797170;--line:#4a4c60;--raised:#393d51;--gold:#ffca4b;--paper:#fff4d3;--ink:#171c1e;--soft:#c3c1b9;--safe:#90e5d0;--risk:#ff9e82}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.64 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;text-wrap:pretty}
+main{width:min(1024px,94%);margin:0 auto;padding:24px 0 42px}
+header,nav,.row,footer,.rung{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+header,nav,footer{justify-content:space-between}
+header{margin:18px 0}
+nav,footer,.small,summary,.soft{color:var(--soft);font-size:.91rem}
+a{color:var(--paper);text-underline-offset:4px}
+a:hover,summary:hover{color:var(--gold)}
+h1,h2,h3,p,blockquote{margin:0}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.3;letter-spacing:3px}
+h2{font-size:clamp(20px,3vw,25px);line-height:1.4}
+h3{font-size:1.05rem}
+.mark{display:inline-flex;gap:6px;vertical-align:middle;margin-left:10px}
+.mark i{width:10px;height:6px;background:var(--gold)}.mark i:last-child{width:30px}
+.chapter{display:flex;gap:8px;align-items:center;font-size:.92rem;color:var(--soft)}
+.chapter b{font-weight:400;padding:4px 8px}
+.chapter b[aria-current]{color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+.sheet{background:var(--panel);border:1px solid var(--rim);border-bottom:3px solid var(--gold);box-shadow:4px 5px #0e1017}
+.sheet:before{content:"";display:block;height:7px;background:repeating-linear-gradient(-45deg,var(--gold) 0 7px,transparent 7px 14px)}
+section{padding:clamp(16px,3.2vw,30px)}
+section>*+*,.space{margin-top:16px}
+.cap{color:var(--gold);font-size:.9rem;letter-spacing:1px;font-weight:bold}
+blockquote{font-size:1.12rem;font-weight:bold;color:var(--safe)}
+.sound{border-left:3px solid var(--safe);padding-left:14px}
+.columns,.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.moves{grid-template-columns:repeat(3,minmax(0,1fr))}
+.box{background:var(--bg);padding:14px 16px}
+.box>*+*{margin-top:7px}
+.safe{color:var(--safe)}.risk{color:var(--risk)}.gold{color:var(--gold)}
+.rung{gap:7px;margin-top:8px}
+.rung span{display:inline-block;background:var(--raised);padding:3px 8px}
+button{cursor:pointer;font:inherit;border:1px solid var(--rim);border-radius:2px;color:var(--paper);background:var(--raised);min-height:44px;padding:8px 14px;text-align:left;touch-action:manipulation}
+button:hover{border-color:var(--gold)}
+button[aria-pressed=true],button.main{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:bold}
+button[aria-pressed=true] small,button.main small{color:var(--ink)}
+button strong,button small{display:block}
+button small{font-size:.89rem;color:var(--soft);margin-top:4px;font-weight:400}
+button:focus-visible,a:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid var(--safe);outline-offset:4px}
+.softbtn{padding:6px 12px;background:transparent}
+.rule{border-top:1px solid var(--line);padding-top:14px}
+details{margin:16px 0}summary{cursor:pointer;padding:8px 0}
+details p{margin:6px 0;font-size:.94rem}
+ol{padding-left:1.5rem;margin:8px 0}
+li{padding:2px 0}
+li::marker{color:var(--gold)}
+footer{margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:700px){.columns,.moves{grid-template-columns:1fr}.chapter{width:100%}main{padding-top:14px}header{margin:12px 0}section>*+*{margin-top:12px}.box{padding:12px}.row{gap:8px}nav,footer{gap:6px}.chapter b{padding-left:0}}
+</style>
+</head>
+<body>
+<main>
+  <nav><span>医院手记　/　战斗讨论稿</span><a href="回合战斗筛选版.html">回看四局推演</a></nav>
+  <header>
+    <h1>两短一长<span class="mark" aria-hidden="true"><i></i><i></i><i></i></span></h1>
+    <div class="chapter"><b id="stage1" aria-current="step">01　门里的声音</b><span>→</span><b id="stage2">02　谁来拉住她</b></div>
+  </header>
+  <div class="sheet">
+    <section id="first">
+      <div class="cap">第一次回程　·　距院门 1 格</div>
+      <h2 id="firstTitle" tabindex="-1">电梯旁的传递窗里，伸出一只攥着工牌的手。</h2>
+      <div class="sound">
+        <blockquote>「我叫小陶，修电梯的。腿划伤了，走不快。」</blockquote>
+        <p>护士阿宁蹲下来，隔着玻璃敲了两短一长。「听见就照着敲，我们就知道里面还有人。」</p>
+      </div>
+      <p>走道和支房都已清场。只有老周感染了。全队没带抑制剂，剩一份绷带。已感染的人每走一格加 5 个百分点，进院门也算，满 100% 立即尸变。</p>
+      <div class="row" role="group" aria-label="改动老周起始感染">
+        <strong>老周的感染</strong>
+        <button type="button" data-base="85" aria-pressed="true">85%</button>
+        <button type="button" data-base="84" aria-pressed="false">84%</button>
+      </div>
+      <div class="columns" aria-live="polite">
+        <div class="box"><h3>进支房把他接出来</h3><div class="rung" id="longRoute"></div></div>
+        <div class="box"><h3>留在传递窗这边</h3><div class="rung" id="shortRoute"></div></div>
+      </div>
+      <div class="moves" role="group" aria-label="第一次回程的选择">
+        <button type="button" data-first="carry"><strong>现在接人</strong><small id="carryHint"></small></button>
+        <button type="button" data-first="wait"><strong>从窗口递绷带</strong><small>小陶能等到下一趟。先带老周回去。</small></button>
+        <button type="button" data-first="leave"><strong>带队撤离</strong><small>保留绷带。下次不一定还能找到他。</small></button>
+      </div>
+      <div id="stopped" class="box" role="status" hidden>
+        <h3 class="risk">老周在院门尸变。推演停在这里。</h3>
+        <p>真正走这最后一格前，会有尸变预警。这里按坚持进门试算，不把老周记成普通死亡，也不预设其余队员能不能获胜。</p>
+        <p>把起点改成 84%，或试着隔窗递绷带。</p>
+      </div>
+    </section>
+    <section id="second" hidden>
+      <div class="row"><span class="cap">下一趟　·　同一家医院</span><button class="softbtn" id="back" type="button">重选上次的决定</button></div>
+      <p id="memory" class="soft"></p>
+      <h2 id="secondTitle" tabindex="-1">玻璃后传来两短一长。这次是另一个人。</h2>
+      <div id="detour" class="box" hidden>
+        <p>上次留下的绷带让小陶撑到了今天。到门诊前，可以多走两格先接上他。此时只有狙击手林川已经感染。</p>
+        <div class="row" role="group" aria-label="第二次的路线">
+          <button type="button" data-pick="yes">绕路接小陶 · 多 2 格</button>
+          <button type="button" data-pick="no">按原路进门诊</button>
+        </div>
+      </div>
+      <div class="sound"><blockquote id="voice"></blockquote><p id="promise"></p></div>
+      <div class="columns">
+        <div class="box"><h3>2A　撕咬者　18 血</h3><p>一只手拖着病人，下一口咬老周。老周上轮已招架，12 点盾够挡。它一出手，没挣脱的病人就会被拖走。</p></div>
+        <div class="box"><h3>3A　喷吐者　16 血</h3><p>锁定林川。若让它出手，老周来得及替林川挡 6 点，仍会漏 2 点伤害和 3 个百分点的感染。</p></div>
+      </div>
+      <p><strong id="lin"></strong>　距院门 1 格，无药。<span class="soft">林川先动，阿宁赶在撕咬前开枪，老周赶在喷吐前行动。</span></p>
+      <div class="columns" role="group" aria-label="林川的第一枪">
+        <button type="button" data-shot="bite"><strong>先杀撕咬者</strong><small>直接救下病人。老周准备协防林川。</small></button>
+        <button type="button" data-shot="spit"><strong>先杀喷吐者</strong><small>阿宁只能打伤撕咬者。谁来拉人？</small></button>
+      </div>
+      <div id="ending" class="box" role="status" hidden>
+        <h3 id="outcome"></h3><ol id="phases"></ol><blockquote id="lastLine"></blockquote>
+      </div>
+    </section>
+  </div>
+  <details>
+    <summary>核对两次遭遇的条件、行动顺序与例外</summary>
+    <p>纸面分支，未连接游戏。用同一个已清地标试验跨趟救援，固定每趟都找到这个地标。第一次仅比较老周的感染和一份普通绷带。若未留下绷带，第二趟没有保证可用的援手，不判定小陶死亡。绷带只处理伤口。</p>
+    <p>第二趟固定其余路线相同。林川走原路到门诊时 82%，多走两格则为 92%。老周已回营治愈。若上趟已救出小陶，他自愿提前到隔离窗后接应。若只递了绷带，本趟先接到他才有接应。他不占队员位，不追加攻击，只有这一次机会。</p>
+    <p>1 位老周 60 血，2 位空，3 位阿宁 32 血，4 位林川 24 血。双方技能可用，老周拖拽冷却中。林川的精准射击打 18，阿宁手枪打 8。阿宁与撕咬者同速 7，老周与喷吐者同速 5，按我方先手。老周已有上轮个人招架，轮到他前有效。</p>
+    <p>只试两套出手。杀撕咬者后阿宁打喷吐者，老周主动协防，次轮先清掉喷吐者。反过来，阿宁射击撕咬者时，小陶若在就趁松手把病人拉走，撕咬仍指向老周。老周挡满后挥砍 14 清场。忽略之后的额外遭遇，已到 100% 则停止推演。</p>
+    <p>待试设定包括传递窗、跨趟接应、病人和拖拽时限。没有新增战斗位、额外伤害、好感奖励或道德扣分。这里只比较救人和返程结果，不结算主任务。</p>
+  </details>
+  <footer class="rule"><span>独立纸面试验　·　只记本页选择</span><a href="../战斗系统.md#被救的人会去救谁">回到讨论稿</a></footer>
+</main>
+<script>
+(()=>{
+  const el=id=>document.getElementById(id);
+  const all=q=>[...document.querySelectorAll(q)];
+  const bind=(key,fn)=>all('[data-'+key+']').forEach(b=>b.addEventListener('click',()=>fn(b.dataset[key])));
+  const mark=(key,val)=>all('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===String(val))));
+  let start=85,choice='',pickup=true;
+  function route(){
+    mark('base',start);
+    const gate=start+15;
+    const step=(name,v)=>'<span class="'+(v>=100?'risk':'')+'">'+name+' '+(v>=100?'尸变':v+'%')+'</span>';
+    el('longRoute').innerHTML=step('支房',start+5)+' → '+step('走道',start+10)+' → '+step('院门',gate);
+    el('shortRoute').innerHTML=step('院门',start+5);
+    el('carryHint').textContent=gate>=100?'院门将尸变。查看坚持走完的后果。':'老周能回营，小陶也能跟上。';
+    el('stopped').hidden=true;
+  }
+  function page(first){
+    el('first').hidden=!first;el('second').hidden=first;
+    el(first?'stage2':'stage1').removeAttribute('aria-current');
+    el(first?'stage1':'stage2').setAttribute('aria-current','step');
+    el(first?'firstTitle':'secondTitle').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  const present=()=>choice==='carry'||(choice==='wait'&&pickup);
+  const dose=()=>82+(choice==='wait'&&pickup?10:0);
+  function clinic(){
+    const has=present();
+    el('detour').hidden=choice!=='wait';
+    mark('pick',pickup?'yes':'no');
+    el('voice').textContent=has?'小陶说「不用打死它。你们把那只手打松，我就拉她。」':'阿宁说「这边没有人接她。得在它动手前打死它。」';
+    el('promise').textContent=has?'他已经在隔离窗后。撕咬者第一次实际扣血，他会自己动手。':'病人被拖着。只击伤撕咬者，她还挣不开。';
+    el('lin').textContent='林川进门时感染 '+dose()+'%。';
+    el('ending').hidden=true;mark('shot','');
+  }
+  function choose(next){
+    choice=next;pickup=true;
+    if(next==='carry'&&start+15>=100){
+      el('stopped').hidden=false;el('stopped').scrollIntoView({block:'nearest'});return;
+    }
+    const last=next==='carry'?start+15:start+5;
+    el('memory').textContent='老周上次以 '+last+'% 回营，已痊愈。'+({
+      carry:'你把小陶接回了营地。这次他自愿到隔离窗后接应。',
+      wait:'你从传递窗递进最后一份绷带，答应再来。',
+      leave:'你保住了绷带。上次的传递窗后已经没人了。'
+    })[next];
+    clinic();page(false);
+  }
+  function resolve(target){
+    mark('shot',target);
+    const aid=present(),direct=target==='bite',safe=direct||aid;
+    const post=dose()+(direct?3:0),gate=Math.min(100,post+5);
+    const lost=gate===100;
+    const lines=direct?[
+      '林川一枪击杀撕咬者。病人挣开了手。',
+      '阿宁把喷吐者打到 8 血。老周替林川挡了 6 点，林川感染升到 '+post+'%。',
+      '下轮林川应急射击，阿宁补枪清场。'
+    ]:[
+      '林川击杀喷吐者。阿宁一枪把撕咬者打到 10 血。',
+      aid?'它手指一松，小陶自己俯身把病人拉进隔离窗。':'它手指一松，病人的手滑了回去。旁边没有人接住她。',
+      '撕咬仍落在老周的盾上。老周挥砍清场，林川感染保持在 '+post+'%。'
+    ];
+    el('phases').replaceChildren(...lines.map(t=>{const n=document.createElement('li');n.textContent=t;return n;}));
+    el('outcome').className=lost||!safe?'risk':'safe';
+    el('outcome').textContent=(safe?(direct?'病人获救':'小陶救出了病人'):'病人被拖走')+' · '+(lost?'林川在院门尸变，推演中止':'林川以 '+gate+'% 回营');
+    el('lastLine').textContent=lost?'阿宁喊了一声林川。他已经听不懂自己的名字了。':!safe?'阿宁在窗上又敲了一遍。里面没再回答。':direct?'阿宁把手伸给了病人。「走，跟着我。」':'小陶在她手心敲了两短一长。「下回听见了，你也应一声。」';
+    el('ending').hidden=false;
+    el('ending').scrollIntoView({block:'nearest'});
+  }
+  bind('base',v=>{start=Number(v);route()});
+  bind('first',choose);
+  bind('pick',v=>{pickup=v==='yes';clinic()});
+  bind('shot',resolve);
+  el('back').addEventListener('click',()=>{route();page(true)});
+  route();
+})();
+</script>
+</body>
+</html>

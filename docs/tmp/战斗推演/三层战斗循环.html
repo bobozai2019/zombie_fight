@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三层战斗循环 · 房间、一关与多次出任务</title>
+<style>
+:root{color-scheme:light dark;--background:#fffefa;--foreground:#1b2d35;--surface:#f1f3f1;--viz-series-1:#286695;--viz-series-3:#16745a;--viz-series-5:#785588;--orange:#bd570c;--line:color-mix(in srgb,var(--foreground) 16%,var(--background));--muted:color-mix(in srgb,var(--foreground) 76%,var(--background))}
+@media(prefers-color-scheme:dark){
+  :root{--background:#171e22;--foreground:#e7edeb;--surface:#101619;--viz-series-1:#86bbee;--viz-series-3:#7fd4b1;--viz-series-5:#c6a3e2;--orange:#ffa65f}
+}
+*{box-sizing:border-box}
+body{font:15px/1.7 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--foreground);background:var(--surface);margin:0}
+main{max-width:1256px;margin:auto;padding:32px clamp(16px,3vw,46px)}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1{font-size:clamp(26px,3vw,35px);line-height:1.4;letter-spacing:.03em;margin:5px 0 8px}
+h2{font-size:19px;line-height:1.5;margin:0 0 10px}
+h3{font-size:15px}
+a{color:var(--viz-series-1);text-decoration-thickness:1px;text-underline-offset:3px}
+header{margin-bottom:24px}
+header p{font-size:16px}
+.eyebrow{color:var(--muted);font-size:13px;letter-spacing:.075em;display:flex;gap:12px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(370px,1fr);gap:clamp(20px,2.6vw,38px);align-items:start}
+figure{background:var(--background);padding:18px;border-radius:15px;border:1px solid var(--line)}
+figcaption,.note,footer{color:var(--muted);font-size:13px}
+figcaption{margin-top:11px}
+section+section{border-top:1px solid var(--line);margin-top:22px;padding-top:19px}
+dt{font-weight:650;margin-top:12px}
+dd{color:var(--muted)}
+dt:nth-of-type(1){color:var(--viz-series-5)}dt:nth-of-type(2){color:var(--viz-series-3)}dt:nth-of-type(3){color:var(--viz-series-1)}
+section p+p{margin-top:9px}
+fieldset{border:0;display:flex;gap:8px 15px;flex-wrap:wrap;align-items:center;padding:0;margin:12px 0 4px}
+label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;min-height:32px;font-size:14px}
+input{accent-color:var(--viz-series-1);margin:0;width:16px;height:16px}
+output{display:block;background:var(--background);border-radius:10px;padding:4px 14px 14px;font-variant-numeric:tabular-nums;border:1px solid var(--line)}
+.case{padding:10px 0 8px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px}
+.case+.case{border-top:1px solid var(--line)}
+.case em{font-size:13px;color:var(--muted);font-style:normal;grid-column:1/-1}
+.case strong{font-weight:650;color:var(--viz-series-3)}
+.case strong.lost{color:var(--orange)}
+#verdict{font-size:14px;padding-top:7px}
+output+.note{margin-top:9px}
+footer{border-top:1px solid var(--line);padding-top:14px;margin-top:26px}
+footer a{white-space:nowrap;display:inline-block;margin:0 8px 4px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:950px){main{max-width:760px;padding-top:19px}.layout{grid-template-columns:1fr}figure{padding:12px}label{min-height:44px}}
+@media(max-width:520px){main{padding:14px 10px}figure{padding:10px 4px}figcaption,header,article,footer{padding-inline:5px}h1{font-size:25px}.eyebrow{letter-spacing:0}header p{font-size:15px}.layout{gap:25px}}
+@media print{@page{size:A4 portrait;margin:10mm}body,main{background:var(--background);margin:0;padding:0}header{margin-bottom:8px}h1{font-size:22px}header p{font-size:13px}.layout{display:block}figure{border:0;padding:0;break-after:page}#expedition-tour{zoom:.79}article section{break-inside:avoid}footer nav{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow"><span>战斗系统　/　临时讨论</span><a href="#flow">循环总图</a><a href="#case">医院推演</a><a href="#ideas">四项候选</a></div>
+    <h1>房间、一关与多次出任务</h1>
+    <p>清场让你有机会搜索。拿到任务物会改变回家的路。活着带物回营，才能让这趟出战的幸存者成长。</p>
+  </header>
+  <div class="layout">
+    <figure id="flow" aria-label="首版取物回营的三层战斗循环">
+<div id="expedition-tour">
+  <style>
+    #expedition-tour{--ink:var(--foreground);--paper:var(--background);--camp:var(--viz-series-1);--map:var(--viz-series-3);--fight:var(--viz-series-5);--loss:var(--orange);font-variant-numeric:tabular-nums}
+    #expedition-tour svg{display:block;width:100%;font-family:inherit}
+    #expedition-tour .flow-key{display:flex;flex-wrap:wrap;align-items:center;gap:5px 18px;padding:5px 2px 11px;font-size:12px}
+    #expedition-tour .flow-key span{display:flex;align-items:center;gap:7px}
+    #expedition-tour .flow-key i{display:inline-block;width:22px;border-top:2px solid var(--camp)}
+    #expedition-tour .flow-key .off{border-top:2px dashed var(--loss)}
+  </style>
+  <div class="flow-key"><span><i></i>正常推进与循环</span><span><i class="off"></i>未交付或团灭</span></div>
+  <svg role="img" aria-labelledby="tour-name tour-desc"></svg>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('expedition-tour'),svg=root.querySelector('svg');
+  let last=0;
+  function draw(){
+    const w=Math.floor(root.getBoundingClientRect().width);
+    if(w===last||w<1)return;
+    last=w;
+    const compact=w<510, phone=w<390, half=w/2, h=1042;
+    const X=half,outer=compact?11:21,edge=compact?25:43,route=edge+(compact?12:21),skip=route+(compact?24:48),room=skip+(compact?12:29),turn=room+(compact?12:24),fail=w-outer;
+    const bw=Math.min(w-2*(route+13),compact?229:300), aw=Math.min(w-2*(turn+11),248), dw=Math.min(194,w-2*(turn+12)),cap=Math.min(204,w-2*(skip+11));
+    const base=phone?13:compact?14:15, sub=phone?11.5:compact?12:13;
+    const ink='var(--ink)',paper='var(--paper)',col=k=>'var(--'+k+')';
+    const mix=(a,p,b=paper)=>'color-mix(in srgb,'+a+' '+p+'%,'+b+')';
+    const line=k=>mix(col(k),k==='loss'?88:78,ink);
+    const tone=k=>mix(col(k),55,ink);
+    const fill=k=>mix(col(k),6);
+    const svgStart='<title id="tour-name">从一次出手到下一趟任务</title><desc id="tour-desc">营地接单组队。查看预警后进入一格，已感染者增加五个百分点。遇敌按速度逐个行动，直到敌人清空或我方无人。无敌时可主动搜索，目标房取物封门后换路返回。可继续走下一格，或在出口回营。活返均能治疗并带回普通物资，持任务物则交付成长，未带回则无任务奖励。全员死亡或转敌直接失败。营地补员和建设后可再次接单。</desc>';
+    let s=svgStart+'<defs>';
+    for(const k of ['camp','map','fight','loss']){
+      s+='<marker id="tour-'+k+'" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="12" refX="8" refY="6"><path d="M1.5 2L8 6 1.5 10" fill="none" stroke="'+line(k)+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>';
+    }
+    s+='</defs>';
+    function tx(x,y,t,sz=base,c=ink,weight=400,anchor='middle'){
+      s+='<text x="'+x+'" y="'+y+'" dy=".35em" text-anchor="'+anchor+'" font-size="'+sz+'" font-weight="'+weight+'" fill="'+c+'">'+t+'</text>';
+    }
+    function rect(x,y,b,d,k,rad=8,back=fill(k),alpha=58){
+      s+='<rect x="'+x+'" y="'+y+'" width="'+b+'" height="'+d+'" rx="'+rad+'" fill="'+back+'" stroke="'+mix(col(k),alpha)+'" stroke-width="1.2"/>';
+    }
+    function arrow(points,k,tip=true){
+      s+='<path data-kind="'+k+'" d="M'+points.map(p=>p.join(' ')).join(' L')+'" fill="none" stroke="'+line(k)+'" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"'+(k==='loss'?' stroke-dasharray="5 5"':'')+(tip?' marker-end="url(#tour-'+k+')"':'')+'/>';
+    }
+    function down(y,z,k){arrow([[X,y],[X,z]],k)}
+    function box(x,y,b,d,k,a,b2,b3){
+      rect(x-b/2,y-d/2,b,d,k,8,mix(col(k),10),62);
+      const sep=phone?17:19;
+      tx(x,y-(b3?sep:b2?10:0),a,base,ink,500);
+      if(b2)tx(x,y+(b3?0:10),b2,sub,mix(ink,82));
+      if(b3)tx(x,y+sep,b3,sub,mix(ink,82));
+    }
+    function diamond(y,b,k,t){
+      s+='<path d="M'+X+' '+(y-33)+'l'+(b/2)+' 33 -'+(b/2)+' 33 -'+(b/2)+' -33Z" stroke="'+line(k)+'" stroke-width="1.45" fill="'+paper+'"/>';
+      tx(X,y,t,phone?12:14,ink,500);
+    }
+    function tag(x,y,t,k,vertical=false){
+      const size=compact?11.5:12.5,chars=Array.from(t);
+      const len=chars.length*(size+1);
+      const b=vertical?size+5:len+6,d=vertical?len+8:size+6;
+      s+='<rect x="'+(x-b/2)+'" y="'+(y-d/2)+'" width="'+b+'" height="'+d+'" rx="4" fill="'+paper+'"/>';
+      if(vertical)chars.forEach((v,i)=>tx(x,y+(i-(chars.length-1)/2)*(size+1),v,size,tone(k),500));
+      else tx(x,y,t,size,tone(k),500);
+    }
+    function heading(x,y,k,label,detail){
+      const g={camp:'M0 9L10 1 20 9M3 7V19H17V7M10 9V15M7 12H13',map:'M1 2H7V8H1ZM13 12H19V18H13ZM7 5H16V12M4 8V15H9',fight:'M0 6H18L14 2M18 6L14 10M20 15H2L6 11M2 15L6 19'};
+      s+='<path transform="translate('+x+' '+(y-10)+')" d="'+g[k]+'" fill="none" stroke="'+line(k)+'" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>';
+      tx(x+27,y,label,compact?13:15,tone(k),500,'start');
+      if(!compact)tx(w-x,y,detail,12,mix(ink,80),400,'end');
+    }
+    rect(1,1,w-2,h-2,'camp',13,mix(col('camp'),3),33);
+    rect(edge,99,w-2*edge,577,'map',12,mix(col('map'),5),39);
+    rect(room,302,w-2*room,197,'fight',11,mix(col('fight'),6),43);
+    heading(14,20,'camp','营地 · 多次出任务','保留名册与设施');
+    heading(edge+10,119,'map','一关',w<610?'逐格探索':'去程、取物、换路返程');
+    heading(room+8,320,'fight',phone?'房间':'房间战',w<610?'速度回合':'按速度逐个行动');
+    box(X,60,bw,46,'camp','接任务 · 组队 · 领药',phone?'选区域，安排前后排':'选一个区域，安排至多四人出战');
+    down(85,139,'camp');
+    box(X,170,bw,54,'map',phone?'看预警，选路进一格':'看预警，可先用药，再进一格',phone?'已感染者每步 +5 个百分点':'已感染者每步 +5，折返和进院门也算');
+    down(199,213,'map');
+    diamond(249,cap,'map',phone?'进格后有谁？':'进格后谁在场？');
+    down(284,338,'fight');
+    tag(X+24,307,'双方','fight');
+    box(X,368,aw,54,'fight',phone?'看意图出手':'看意图，结算一次行动',phone?'存活才判尸变':'先判死亡，再判感染与转敌');
+    down(397,415,'fight');
+    diamond(451,dw,'fight',phone?'还剩谁？':'行动后还剩谁？');
+    arrow([[X-dw/2-2,451],[turn,451],[turn,368],[X-aw/2-3,368]],'fight');
+    tag(turn,410,compact?'双方':'双方都在','fight',true);
+    down(486,519,'fight');
+    tag(X+29,503,'清场','fight');
+    arrow([[X-cap/2-2,249],[skip,249],[skip,512],[X-bw/2+21,512],[X-bw/2+21,519]],'map');
+    tag(skip,356,'仅我方','map',true);
+    box(X,550,bw,56,'map',phone?'每格可主动搜一次':'每格可主动搜一次，战利品另算',phone?'搜目标房取物，封来门换路':'搜目标房取得任务物，封来门换路返程');
+    down(580,593,'map');
+    diamond(629,cap,'map',phone?'从出口回营？':'从出口回营吗？');
+    arrow([[X-cap/2-2,629],[route,629],[route,170],[X-bw/2-3,170]],'map');
+    tag(route,531,'否','map',true);
+    tag(route,382,'选下一格','map',true);
+    down(664,694,'camp');
+    tag(X+18,679,'是','camp');
+    box(X,721,bw,48,'camp',phone?'生还者回营治疗':'幸存者回营治疗',phone?'普通物资入库':'带出的普通物资入库，余药交还');
+    down(747,758,'camp');
+    diamond(794,cap,'camp',phone?'带回任务物？':'带回任务物？');
+    const pad=outer+(phone?12:20),gap=compact?6:13,b=(w-2*pad-2*gap)/3,left=pad+b/2,right=w-left;
+    arrow([[X-cap/2-2,794],[left,794],[left,863]],'camp');
+    tag(left,834,'是','camp');
+    down(829,863,'loss');
+    tag(X+18,845,'否','loss');
+    arrow([[X+cap/2+2,249],[fail,249],[fail,845],[right,845],[right,863]],'loss');
+    arrow([[X+dw/2+2,451],[fail-2,451]],'loss');
+    tag((X+cap/2+fail)/2,249,compact?'全转敌':'全员转敌','loss');
+    tag((X+dw/2+fail)/2,451,'我方无人','loss');
+    tag(fail,672,'团灭直接结算','loss',true);
+    box(left,904,b,76,'camp',compact?'完成':'自动交付',compact?'成长与建设':'出战幸存者成长',compact?'区域进度 +1':'建设点、本区进度 +1');
+    box(X,904,b,76,'loss',compact?'未完成':'未交付',compact?'人和货保留':'保住队员与物资',compact?'无任务奖励':'无任务奖励与成长');
+    box(right,904,b,76,'loss',compact?'团灭':'全队覆灭',compact?'随身物丢失':'损失本趟随身物资',compact?'登记遗留者':'登记未杀的尸变队员');
+    const j=Math.min(85,bw*.34);
+    arrow([[left,945],[left,961],[X-j,961],[X-j,977]],'camp');
+    down(945,977,'loss');
+    arrow([[right,945],[right,961],[X+j,961],[X+j,977]],'loss');
+    box(X,1005,bw,50,'camp','统计战损 · 补员 · 建设',phone?'保留营地，下一趟重新布路':'保留营地与区域进度，新一趟重排道路');
+    arrow([[X-bw/2-2,1005],[outer,1005],[outer,60],[X-bw/2-3,60]],'camp');
+    tag(outer,690,'下次出发','camp',true);
+    svg.setAttribute('height',h);
+    svg.innerHTML=s;
+  }
+  draw();
+  new ResizeObserver(draw).observe(root);
+})();
+</script>
+      <figcaption>一趟只进一个区域。右侧虚线汇集两种团灭情况，进格时全员转敌，或交战时我方已无人存活。出口也要先过进格和战斗判定，回营本身不多算一步。</figcaption>
+    </figure>
+    <article>
+      <section>
+        <h2>每一层要保住什么</h2>
+        <dl>
+          <dt>房间战　保住下一次行动</dt>
+          <dd>看速度和攻击红线，决定先杀谁、替谁挡。活人感染到 100% 立即转敌，必须击杀。清场后带走伤势、感染和剩余药物。下一战技能冷却重置。</dd>
+          <dt>一关　保住返程的选择</dt>
+          <dd>去程走短路，取物后可能只剩长路。新格才加探索深度，走旧格也会让感染恶化。搜索本身不计步，绕去支房再回来要付两步。旧遭遇不重刷，新尸变仍会开战。</dd>
+          <dt>多次任务　保住下次还能用的队伍</dt>
+          <dd>任务物全队共享。一人尸变，其余人仍可能交货，老兵却永久失去。每次成功增加 1 建设点和 1 次本区进度。新任务重排道路，深度归零。团灭时未杀的尸变队员，以后可能替换同区普通敌人。</dd>
+        </dl>
+      </section>
+      <section id="case">
+        <h2>一手协防能多走多远？</h2>
+        <p>目标房的最后一次喷吐瞄准了 Lv.3 护士。她有 58% 感染，生命充足。没人挡时感染增加 12 点。队友提前招架、替她挡掉 8 点伤害中的 6 点，感染只增加 3 点。</p>
+        <fieldset>
+          <legend class="sr">返程长度和用药选择</legend>
+          <label><input type="radio" name="road" value="5">返程 5 步</label>
+          <label><input type="radio" name="road" value="7" checked>返程 7 步</label>
+          <label><input type="checkbox" id="dose">出门前用 1 支药</label>
+        </fieldset>
+        <output id="trial" aria-live="polite">
+          <div class="case">未协防<strong></strong><em></em></div>
+          <div class="case">协防挡 6 点<strong></strong><em></em></div>
+          <p id="verdict"></p>
+        </output>
+        <p class="note">按两条基础路线分别推演。取物时来门封闭，去程走哪条路影响返程。假定此后无人再受击，药在清场后出目标房前用，目标物已取。只比较两种处理这次喷吐的结果。</p>
+        <p>想让护士升到 Lv.4，进目标房前就要算返程。保留一支药、把短路留给返程、提前准备用一次行动招架，都可能保住她。短路也可能有更危险的敌人。</p>
+      </section>
+      <section id="ideas">
+        <h2>四项候选放在哪一层</h2>
+        <p><b>房间内试三项。</b> 同步击倒考验出手顺序，肢体破坏让敌人换招，队友自主协作影响谁来挡。上面试算用的是现行预备招架，没有额外赠送行动。</p>
+        <p><b>跨房间试丧尸搜尸。</b> 去程先拆掉抓握臂，返程的缝合尸就少一招钩取。额外救援可以检验玩家会不会因此改变第一枪。失去担架仍能交货，伤员不占战斗位。</p>
+        <p class="note">图中采用首版取物规则。以上四项与救援场景只用于讨论，尚未定稿。感染始终是损失。</p>
+        <p><b>外层最值得试的一次撤退。</b> 还没拿到任务物，继续走可能失去刚学会专长的老兵。换成同职业新人，玩家还会在同一扇门前选择撤退吗？</p>
+      </section>
+    </article>
+  </div>
+  <footer>
+    <nav aria-label="核对规则">
+      <a href="../战斗系统.md#哪一层最容易变成固定打法">三层对照测试</a>
+      <a href="../战斗系统.md#去程打哪一枪会改变救援和返程">救援与返程推演</a>
+      <a href="../../design/GD-001-货物与交付.md">交付 v1.3</a>
+      <a href="../../design/GD-002-单区域任务与探索.md">探索 v1.5</a>
+      <a href="../../design/GD-003-战斗意图与防御.md">战斗 v1.2</a>
+      <a href="../../design/GD-004-感染与尸变.md">感染 v1.2</a>
+      <a href="../../design/GD-005-安全区与队员成长.md">安全区 v1.2</a>
+    </nav>
+    讨论稿按策划规则试算，尚未验证实机平衡。
+  </footer>
+</main>
+<script>
+(()=>{
+  const trial=document.getElementById('trial'),rows=trial.querySelectorAll('.case');
+  function update(){
+    const steps=Number(document.querySelector('input[name=road]:checked').value);
+    const dose=document.getElementById('dose').checked?10:0;
+    const arrivals=[0,6].map((guard,i)=>{
+      const inc=Math.round(12*(8-guard)/8),start=58+inc-dose;
+      const limit=Math.ceil((100-start)/5),n=Math.min(steps,limit),lost=steps>=limit;
+      const val=rows[i].querySelector('strong');
+      val.textContent=lost?'第 '+n+' 步尸变':(start+n*5)+'% 抵达';
+      val.classList.toggle('lost',lost);
+      rows[i].querySelector('em').textContent='58 + '+inc+(dose?' − 10':'')+' + '+n+' × 5 = '+(start+n*5)+'%';
+      return !lost;
+    });
+    document.getElementById('verdict').textContent=!arrivals[0]?
+      '少挡这一下，护士离院门还差一步就会转敌。其余人击杀她后仍可交货，队伍却失去一名即将学会专长的老兵。':
+      dose?(steps===7?'两条打法都能保住护士。提前协防还可以省下这支药。':'两条打法都能保住护士。只走这五步，即使没有协防，也能省下这支药。'):
+      '两条打法都能保住护士。若回程风险已排除，队友这一手可以用来处理别的敌人。';
+  }
+  document.querySelector('fieldset').addEventListener('change',update);
+  update();
+})();
+</script>
+</body>
+</html>

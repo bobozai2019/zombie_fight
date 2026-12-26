@@ -1,0 +1,32 @@
+{
+  "id": "HospitalSupplies",
+  "source": "Assets/Scripts/View/Original/Runtime/HospitalSupplies.cs",
+  "scope": "Expedition",
+  "revision": 3,
+  "assets": [
+    {
+      "id": "HospitalSupplies-Case",
+      "name": "医疗包"
+    },
+    {
+      "id": "HospitalSupplies-Vial",
+      "name": "抑制剂"
+    },
+    {
+      "id": "HospitalSupplies-Station",
+      "name": "急救站"
+    },
+    {
+      "id": "HospitalSupplies-Chart",
+      "name": "病历夹"
+    },
+    {
+      "id": "HospitalSupplies-Wrapper",
+      "name": "空包装"
+    },
+    {
+      "id": "HospitalSupplies-Cache",
+      "name": "补给箱"
+    }
+  ]
+}

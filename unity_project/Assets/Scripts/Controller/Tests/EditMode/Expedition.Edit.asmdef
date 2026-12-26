@@ -1,0 +1,1 @@
+{"name":"Expedition.Edit","references":["Expedition.Contracts","Expedition.Domain","Expedition.Infrastructure","Expedition.Application"],"optionalUnityReferences":["TestAssemblies"],"includePlatforms":["Editor"]}

@@ -1,0 +1,3868 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暗黑地牢 Ⅰ &amp; Ⅱ · 战斗设计研究</title>
+<meta name="description" content="从酒杯骷髅到双肺首领，拆解两代游戏的战斗、风险与长线消耗。">
+<style>
+:root{--paper:#f6f2e8;--ink:#1b282b;--soft:#54615e;--gold:#e9bc73;--brick:#933a24;--jade:#13655f;--line:#d8d2c1;--night:#132326;--title:Georgia,"Source Han Serif SC","Noto Serif CJK SC","Songti SC",SimSun,serif;--sans:system-ui,"Microsoft YaHei","PingFang SC",sans-serif;--accent:var(--brick);--bar:60px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 20px);background:var(--paper)}
+body,h1,h2,h3,h4,p,figure,ul,ol,blockquote{margin:0}
+body{font:17px/1.9 var(--sans);color:var(--ink);overflow-wrap:anywhere;letter-spacing:.012em}
+a{color:inherit;text-underline-offset:.26em}button,select,input{font:inherit}button,select{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #dc8127;outline-offset:4px}
+button{color:inherit}svg{display:block}b,strong{font-weight:700}
+.shell{width:min(1160px,92vw);margin-inline:auto}
+#top{background:#101c20;color:#fff6df;position:relative;overflow:hidden}
+.nightart{position:absolute;right:0;top:0;height:100%;width:60%;object-fit:cover}
+.mast{min-height:399px;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:start;padding:54px 0 49px}
+.kicker,.eyebrow,.labname,.part span,.side-label{font-size:12px;font-weight:700;letter-spacing:.16em}
+.kicker{display:flex;align-items:center;gap:14px;color:var(--gold)}
+.kicker::before{content:"";background:currentColor;width:38px;height:2px}
+h1{font:700 clamp(48px,5.5vw,82px)/1.24 var(--title);letter-spacing:.035em;margin:20px 0 11px}
+h1 span{color:var(--gold);font-weight:400;letter-spacing:-.055em;font-size:.88em}
+.mast p{font-size:clamp(18px,2vw,25px);line-height:1.65;font-family:var(--title);font-weight:600}
+.tagline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:31px;font-size:13px}
+.tagline a{display:inline-flex;gap:24px;align-items:center;text-decoration:none;border:1px solid #cba97091;padding:7px 15px;border-radius:4px;color:#fbe2b4;background:#132327bf}
+.tagline a:last-child{color:#122226;background:var(--gold)}
+.tagline a:hover{border-color:#fff3d5;filter:brightness(1.13)}
+nav{background:var(--night);color:#e4dfce;position:sticky;top:0;z-index:4;border-top:1px solid #81989640;box-shadow:0 3px 8px #1822200e}
+nav .shell{display:flex;align-items:center;gap:clamp(18px,3.6vw,60px);height:var(--bar)}
+nav a,nav button{text-decoration:none;display:flex;align-items:center;gap:9px;height:100%;border:0;background:none;white-space:nowrap;box-shadow:inset 0 -3px transparent;font-size:14px;padding:0;font-weight:550}
+nav a:hover,nav button:hover,nav a[aria-current]{color:var(--gold)}
+nav a[aria-current]{box-shadow:inset 0 -3px var(--gold)}
+nav .sig{font:700 16px var(--title);letter-spacing:.16em;color:#fff1cf;margin-right:auto}
+nav .print{margin-left:auto;color:#d4d9d3}
+nav .prog{position:absolute;height:2px;bottom:-2px;background:#c28235;left:0;width:0}
+.page{display:grid;grid-template-columns:214px minmax(0,1fr);gap:clamp(40px,6vw,100px);align-items:start}
+.sidenav{position:sticky;top:calc(var(--bar) + 20px);max-height:calc(100dvh - var(--bar) - 32px);overflow:auto;padding:12px 10px 24px 0;scrollbar-width:thin}
+.side-label{color:var(--soft);margin-bottom:15px}
+.sidenav details{border-top:1px solid var(--line);padding:10px 0}
+.sidenav summary{cursor:pointer;color:#233832;list-style:none;font-size:15px;font-weight:700;min-height:32px;display:flex;align-items:center;justify-content:space-between}
+.sidenav summary::-webkit-details-marker{display:none}
+.sidenav summary::after{content:"+";color:#67716b}
+.sidenav details[open] summary::after{content:"−"}
+.sidenav details a{display:flex;align-items:baseline;text-decoration:none;font-size:14px;line-height:1.45;gap:12px;padding:7px 8px;color:#505a54}
+.sidenav a small{font:12px Georgia;color:#796e5e}
+.sidenav a:hover,.sidenav a[aria-current]{background:#e9e3d4;color:#7d2f21}
+.sidenav a[aria-current]{font-weight:700;box-shadow:inset 3px 0 #a34225}
+.sidenav .tiny{display:block;margin-top:16px;color:var(--soft);font-size:12px}
+#chapters{display:none}
+main{min-width:0;max-width:860px}
+.intro{padding:45px 0 2px}
+.intro h2{font:700 clamp(23px,2.55vw,34px)/1.42 var(--title)}
+main p+ p,main ul+ p,main ol+ p{margin-top:14px}
+main p{max-width:54em}
+main p strong, main li strong{color:var(--accent)}
+.intro p{margin-top:13px}
+.muted,figcaption{color:var(--soft);font-size:14px;line-height:1.75}
+.part{display:flex;background:#2b2520;color:#fff9e9;position:relative;align-items:center;overflow:hidden;margin:42px 0 0;padding:32px 36px;border-left:5px solid #b95131}
+.part div{z-index:1;width:85%}
+.part span{color:#efbd80}
+.part h2{font:700 clamp(26px,3vw,40px)/1.5 var(--title);margin:10px 0}
+.part p{font-size:16px;line-height:1.8;color:#e0ded4}
+.part b{position:absolute;right:12px;top:50%;transform:translateY(-52%);font:190px/1 Georgia;color:#ffda8b1a}
+#second{background:#133737;border-color:#3b827a}
+#compare{background:#24313a;border-color:#b0894b}
+#second~section{--accent:var(--jade)}
+#compare~section{--accent:#72441e}
+section{padding:43px 0 38px;border-bottom:1px solid var(--line);min-width:0}
+.eyebrow{color:var(--accent);display:flex;align-items:center;gap:12px}
+.eyebrow::after{content:"";height:1px;width:44px;background:currentColor;opacity:.6}
+h3{font:700 clamp(24px,2.3vw,32px)/1.4 var(--title);margin:10px 0 17px;letter-spacing:.015em}
+h4{font-size:19px;line-height:1.54;margin:27px 0 8px}
+main ul,main ol{padding-left:1.45em;margin:13px 0}
+main li+li{margin-top:8px}li::marker{color:var(--accent);font-weight:700}
+.note{margin:22px 0 5px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--paper));padding:16px 22px;line-height:1.8;font-size:16px}
+.note b{color:var(--accent);display:block;margin-bottom:4px}
+.refs{display:flex;align-items:center;flex-wrap:wrap;gap:6px 17px;color:#505d58;font-size:13px;line-height:1.8;margin-top:19px}
+.refs span{font-weight:650;color:var(--accent)}
+.refs a{text-decoration-color:#a99f8b}.refs a:hover{color:var(--brick);text-decoration-color:currentColor}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums;margin:20px 0 21px}
+caption{font-weight:700;text-align:left;font-size:15px;margin-bottom:9px;color:var(--accent)}
+th,td{padding:11px 14px;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:#e6e3d6;color:#364441;border-top:1px solid #afa891;font-weight:650}
+tbody th{min-width:6.2em}tbody tr:nth-child(even){background:#eeeadd70}tbody tr:hover{background:#e8e3d6}
+#codex-visualization{display:block;width:100%;height:320px;border:0;background:transparent;color-scheme:light}
+.diagram{background:white;color:#142827;border:1px solid var(--line);padding:17px 21px;margin:23px 0}
+.diagram figcaption{margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+.rankrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rankrow span{padding:12px 0;display:flex;gap:6px;flex-direction:column;align-items:center;text-align:center;line-height:1.5;background:#e1e8df;color:#1c4641;font-weight:600;font-size:15px}
+.rankrow em{font:14px Georgia}.rankrow.enemy span{background:#efe0d3;color:#783c2b}
+.rankrow+.rankrow{margin-top:8px}
+.lab{background:var(--night);color:#f8f2e5;margin:23px 0;padding:24px 27px;border-radius:6px;font-size:15px;font-variant-numeric:tabular-nums}
+.labname{color:var(--gold);margin-bottom:6px}
+.lab h4{font-size:20px;margin:0 0 7px}
+.lab p{color:#d5dfd8;font-size:14px;line-height:1.75}
+.lab .actions{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.lab button{font-size:14px;font-weight:550;background:#1f3337;border:1px solid #657877;border-radius:5px;min-height:40px;padding:6px 14px;line-height:1.45}
+.lab button[aria-pressed=true]{color:#132326;background:var(--gold);border-color:var(--gold)}
+.lab button:hover{border-color:var(--gold)}
+.lab label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px}
+.lab output,.lab .v{color:var(--gold);font-weight:bold;font-size:17px;white-space:nowrap}
+input[type=range]{display:block;accent-color:var(--gold);width:100%;height:23px;cursor:pointer;margin:7px 0 11px}
+.bar{background:#35484b;height:12px;position:relative;border-radius:2px;overflow:hidden;display:flex}
+.bar i{display:block;background:#7bccc1;transition:width .2s}
+.bar i.loss{background:#ec9a6e}
+.line{display:grid;grid-template-columns:8em 1fr 5em;gap:15px;align-items:center;margin:10px 0}
+.line b{font-weight:550;text-align:right;white-space:nowrap}
+.lab .result{border-top:1px solid #486263;padding-top:12px;margin-top:16px;color:#f5e4bf;font-size:15px}
+.lab .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 25px}
+.lab figcaption{color:#becec8;margin-top:8px;font-size:13px}
+.lung{position:relative;margin:18px 0 5px;display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:stretch;text-align:center;gap:6px}
+.lung div{background:#293e41;border-top:3px solid #8bbeb8;padding:14px 4px 9px;color:#f4f0dd}
+.lung div.danger{border-top-color:#ee956b;background:#52332c}
+.lung small,.lung b{display:block}.lung small{font-size:13px;color:#dce6dc;line-height:1.6}
+.lung b{font:600 25px/1.45 Georgia;color:#f2d9a9;margin:4px 0}
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:23px 0}
+.versus div{padding:18px 20px;background:#eae4d6;border-top:2px solid var(--accent)}
+.versus p{font-size:15px}
+.versus h4{font-size:17px;margin:0 0 7px;color:var(--accent)}
+.printonly{display:none}
+h3,.lab h4,.intro h2{text-wrap:balance}
+@media(min-width:1550px){.nightart{width:min(59vw,880px);right:max(0px,calc((100vw - 1540px) / 2));mask-image:linear-gradient(to right,#000 87%,transparent)}}
+footer{background:#122124;color:#f6e5c2;margin-top:64px;font-size:14px}
+footer .shell{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:32px 0}
+footer a{white-space:nowrap}
+@media(max-width:980px){
+ .page{display:block}.sidenav{display:none}main{margin:auto}
+ #chapters{display:block;color:#f2d6a0;border:1px solid #6a827f;background:#18292b;font-size:14px;height:38px;max-width:175px;border-radius:4px;padding:0 6px}
+ .mast{min-height:340px}.nightart{width:67%}nav .shell{gap:20px}
+}
+@media(max-width:720px){
+ :root{--bar:54px}
+ body{font-size:16px;line-height:1.86}.shell{width:91vw}
+ .nightart{width:100%;height:215px;right:-10px;top:auto;bottom:0}
+ .mast{min-height:405px;justify-content:flex-start;padding:31px 0 0}
+ h1{font-size:clamp(37px,9vw,54px);margin:11px 0 8px}
+ .mast p{font-size:17px}.tagline{margin-top:16px;font-size:13px}.tagline a{padding:7px 12px;gap:12px}
+ nav .shell{gap:0;justify-content:space-between}nav .sig,nav .print{display:none}
+ nav a{font-size:14px}#chapters{max-width:74px;padding:0 4px}
+ .part{padding:23px 20px;margin-top:30px}.part div{width:100%}.part b{font-size:125px}.part p{font-size:15px}
+ .intro{padding-top:28px}section{padding:31px 0 26px}h3{font-size:24px}h4{font-size:18px}
+ .diagram{padding:12px 9px}.rankrow span{font-size:13px}
+ .lab{padding:18px 15px;font-size:14px}.lab button{min-height:44px;padding:7px 11px}
+ .lab h4{font-size:18px}.lab .cols,.versus{grid-template-columns:1fr;gap:4px}.versus{gap:14px}
+ .note{font-size:15px;padding:14px 16px}
+ .line{grid-template-columns:7em 1fr 4.5em;gap:7px}.lung{font-size:14px}.lung b{font-size:20px}
+ .refs{gap:6px 13px}input[type=range]{height:32px}
+}
+@media screen and (max-width:610px){
+ table,caption,tbody,tr,td,th{display:block}caption{margin-bottom:6px}
+ thead{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden}
+ table tbody tr{border-bottom:1px solid var(--line);padding:11px 0}
+ tbody th{font-size:16px;color:var(--accent);padding:0 6px 3px}
+ td,th{border:none;font-size:14px}
+ td{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:7px;padding:4px 6px}
+ td:before{content:attr(data-name);color:#55615a;font-size:13px;font-weight:550}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+@media print{
+ @page{size:A4;margin:16mm 16mm 18mm}html,body{background:white!important;font-size:10.5pt;line-height:1.65;scroll-padding:0}
+ .shell,main{width:100%;max-width:none}.page{display:block}
+ .sidenav,nav,.tagline,#chapters,.nightart,.rank-demo,.actions,.lab button,input,footer{display:none!important}
+ .printonly{display:block}#top,.part,.lab,.versus div,.lung div,.note{background:#fff!important;color:#151e20!important}
+ #top *, .part *, .lab *{color:#172323!important}.part b{display:none}
+ .mast{min-height:auto;padding:0 0 10mm}h1{font-size:36pt}.intro{padding:0}
+ .part{margin:0;padding:6mm 7mm;break-before:page}.part div{width:100%}.part h2{font-size:21pt}
+ h3{font-size:17pt}h4{font-size:13pt}h3,h4,.eyebrow,caption,.part{break-after:avoid}
+ section{padding:7mm 0;border:0}p,li{orphans:2;widows:2}
+ table,td,th{font-size:9.4pt}td,th{padding:2mm}tr,.note,figure,.versus{break-inside:avoid}.versus p,.lab p,.refs,figcaption,.note{font-size:9.5pt}.refs{margin-top:2mm}
+ .lab{border:1px solid #c7c7bd;padding:4mm}.bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .paper-index{margin-top:12mm;padding:4mm 0;border-top:1px solid #566561}
+ .paper-index h4{margin-top:0}
+ .paper-index>div{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:5mm;font-size:10pt}
+ .paper-index a{text-decoration:none}
+ .paper-index ol{margin:3mm 0}.paper-index li+li{margin-top:1.1mm}
+ thead,tbody tr:first-child{break-after:avoid}tbody tr:first-child{break-before:avoid}
+ .lab .actions:has([data-factor]),.lab .actions:has([data-aim]){display:block!important;margin:2mm 0}
+ .lab .actions:has([data-factor])::before{content:"敌方状态　"}
+ .lab .actions:has([data-aim])::before{content:"选中目标　"}
+ .lab .actions button[aria-pressed="true"]{display:inline!important;background:transparent;color:inherit;border:0;padding:0;min-height:0}
+ .print-row{border:1px solid #9b978c;padding:3mm;margin-top:3mm;line-height:1.7;font-size:10pt;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header id="top">
+<svg class="nightart" viewBox="0 0 720 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="远处的红日、断壁与雪峰下，一条山路向前延伸">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#162329"/><stop offset=".54" stop-color="#724234"/><stop offset=".95" stop-color="#2c2c2d"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="#101c20"/><stop offset=".45" stop-color="#101c20" stop-opacity="0"/></linearGradient>
+ <linearGradient id="rd" x2="0" y2="1"><stop stop-color="#fbc979"/><stop offset=".6" stop-color="#bc7044"/><stop offset="1" stop-color="#553632"/></linearGradient>
+ <pattern id="etch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><path d="M0 0V9" stroke="#f8d194" stroke-opacity=".12" stroke-width="1.2"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H720V440H0z"/>
+<g fill="#e69453" opacity=".2"><path d="M448 150l-4 -206h8z" transform="rotate(0 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(12 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(24 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(36 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(48 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(60 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(72 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(84 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(96 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(108 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(120 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(132 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(144 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(156 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(168 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(180 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(192 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(204 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(216 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(228 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(240 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(252 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(264 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(276 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(288 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(300 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(312 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(324 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(336 448 150)"/><path d="M448 150l-4 -206h8z" transform="rotate(348 448 150)"/></g>
+<g fill="none" stroke="#e2a768" opacity=".48"><circle cx="448" cy="150" r="125"/><circle cx="448" cy="150" r="119"/><path d="M448 7V293M305 150H591"/></g>
+<circle cx="448" cy="150" r="92" fill="#d0643b"/>
+<circle cx="448" cy="150" r="91" fill="url(#etch)"/>
+<path d="M212 96l156 8 52 5-141-3zm263 12 160-17 78 6-159 6zM229 161l115-27 100 7-72 5z" fill="#3d3130" opacity=".8"/>
+<path d="M75 258l144-89 56 21 68-64 40 32 30-31 44 56 75-70 7 8 15-22 87 95 29-22 80 61v98H75z" fill="#563e37"/>
+<path d="M98 269l107-34 95-76 40 25 37-7 50-64 10 2 35-62 39 76 5-4 10 29 11-2 56 65 41-18 57 43 36-5v83H90Z" fill="#1a2b30"/>
+<path d="M472 53l-9 43-20 50 5-24-34 42 14-32-48 61 47-80 10 2zm1 18 38 58 5-4 10 29 11-2 38 50-38-33 5 14-29-20 1 17-26-69 9 10zm-172 91-19 42-12-4-35 17zm148-7-7 32-36 37z" fill="#ac7855"/>
+<path d="M509 167l39 28 53 45-63-20-18 4zM425 165l-73 82-48-22 88-10z" fill="#394043"/>
+<path d="M86 255L235 170l105 61 71 11 90-14 107-37 105 55v186H81Z" fill="#18262a"/>
+<g fill="#101d20"><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(50 194.5) scale(0.73)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(60 216) scale(0.34)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(70 206) scale(0.56)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(80 197) scale(0.78)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(90 217.5) scale(0.39)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(100 208.5) scale(0.61)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(110 199.5) scale(0.83)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(120 220) scale(0.44)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(130 211) scale(0.66)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(140 231.5) scale(0.27)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(150 222.5) scale(0.49)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(160 213.5) scale(0.71)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(170 234) scale(0.32)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(180 225) scale(0.54)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(190 215) scale(0.76)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(200 236.5) scale(0.37)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(210 227.5) scale(0.59)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(220 217.5) scale(0.81)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(230 239) scale(0.42)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(240 229) scale(0.64)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(250 220) scale(0.86)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(260 241.5) scale(0.47)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(270 231.5) scale(0.69)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(280 253) scale(0.3)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(502 242) scale(0.52)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(512 229) scale(0.74)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(522 246.5) scale(0.35)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(532 234.5) scale(0.57)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(542 221.5) scale(0.79)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(552 240) scale(0.4)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(562 227) scale(0.62)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(572 214) scale(0.84)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(582 232.5) scale(0.45)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(592 219.5) scale(0.67)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(602 238) scale(0.28)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(612 225) scale(0.5)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(622 212) scale(0.72)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(632 230.5) scale(0.33)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(642 217.5) scale(0.55)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(652 205.5) scale(0.77)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(662 223) scale(0.38)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(672 210) scale(0.6)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(682 198) scale(0.82)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(692 215.5) scale(0.43)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(702 203.5) scale(0.65)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(712 221) scale(0.26)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(722 208) scale(0.48)"/><path d="M0 0l-10 35 5-2-11 24 7-2-13 27 18-4v23h8V78l18 4-13-27 7 2-11-24 5 2Z" transform="translate(732 196) scale(0.7)"/></g>
+<path d="M0 218L137 201l117 39 105 19 70 4 99-17 64-31 150 15v210H0Z" fill="#101d20"/>
+<path d="M418 257c103 4 49 17-6 22s-66 12-11 19 171 16 115 40-190 48-154 107H204c0-49 132-82 215-100s34-22-48-34-60-26 9-33 123-13 38-21Z" fill="url(#rd)"/>
+<path d="M393 300l-33-8 17 2-5-5 29 9zm-185 140q55-51 135-59l-49 33 37-12-21 38zm113 0 141-76-73 51 44-6-13 31z" fill="#122024"/>
+<g fill="#0b171c"><path fill-rule="evenodd" d="M145 393V105l22-4V68l19-1V51l34 8v24l30-8 34 24 11 31v15l-5 4v15l-16 8 14 8v128h-33V182q-7-37-35-55-35 26-35 61v188zm0 0"/><path d="M0 169l123-28 17 170 107-40 38 57-116 112H0ZM720 74l-61 21-8 66-29 13-17 77-33 6-69 134-59 49h276Z"/></g>
+<path fill="url(#etch)" d="M185 56l35 3v24l30-8 34 24 11 31-15 28-31-54-26-14-38 7zM671 100l-36 102-15 67-60 85 152-108V83Z"/>
+<g fill="#eca968"><path d="M262 185h4v66h-4zM657 140l-16 79 9-72zM414 260l5-24 4 24z"/><circle cx="416" cy="239" r="2.5"/><circle cx="426" cy="244" r="2"/><path d="M340 90l5-13 4 13-4 5zm235-50 2-7 3 7-3 3z"/></g>
+<path d="M0 0H720V440H0Z" fill="url(#fade)"/>
+</svg>
+<div class="shell mast">
+ <div class="kicker">战斗设计研究　 /　 角色扮演游戏</div>
+ <h1>暗黑地牢 <span>Ⅰ &amp; Ⅱ</span></h1>
+ <p>一场胜利，值得付出多少代价？</p>
+ <div class="tagline"><a href="#first">从一代读起 <span>↓</span></a><a href="#second">直接看二代 <span>↓</span></a></div>
+</div>
+</header>
+<nav aria-label="快速跳转"><div class="shell">
+<a class="sig" href="#top">◆　战斗研究</a>
+<a data-volume="first" href="#first">一代</a><a data-volume="second" href="#second">二代</a><a data-volume="compare" href="#compare">对照与应用</a>
+<select id="chapters" aria-label="跳到章节"><option value="">目录</option><option value="top">返回封面</option><optgroup label="一代"><option value="first1">1　阵位与尸体</option><option value="first2">2　行动与先手</option><option value="first3">3　输出与状态</option><option value="first4">4　压力与死门</option><option value="first5">5　配队与遭遇</option><option value="first6">6　首领与收尾</option><option value="first7">7　探险与撤退</option><option value="first8">8　演出与局限</option></optgroup><optgroup label="二代"><option value="second1">1　从地牢到远征</option><option value="second2">2　令牌与出手顺序</option><option value="second3">3　控制与行动队列</option><option value="second4">4　连击与英雄道途</option><option value="second5">5　治疗与死亡护甲</option><option value="second6">6　关系与旅店</option><option value="second7">7　一场失落军团遭遇</option><option value="second8">8　四场首领战</option><option value="second9">9　双肺伤害分配</option><option value="second10">10　路线与王国</option><option value="second11">11　反馈与设计代价</option></optgroup><optgroup label="对读"><option value="compare1">1　关键规则对照</option><option value="compare2">2　医院药房推演</option><option value="compare3">3　验证办法与资料</option></optgroup></select>
+<button class="print" id="print" type="button">打印 / PDF</button></div><div class="prog" id="progress"></div></nav>
+<div class="page shell">
+<aside class="sidenav" aria-label="章节目录"><div class="side-label">阅读目录</div>
+<details data-for="first" open><summary>Ⅰ　一代 · 消耗战</summary><a href="#first1"><small>01</small>阵位与尸体</a><a href="#first2"><small>02</small>行动与先手</a><a href="#first3"><small>03</small>输出与状态</a><a href="#first4"><small>04</small>压力与死门</a><a href="#first5"><small>05</small>配队与遭遇</a><a href="#first6"><small>06</small>首领与收尾</a><a href="#first7"><small>07</small>探险与撤退</a><a href="#first8"><small>08</small>演出与局限</a></details><details data-for="second"><summary>Ⅱ　二代 · 远征</summary><a href="#second1"><small>01</small>从地牢到远征</a><a href="#second2"><small>02</small>令牌与出手顺序</a><a href="#second3"><small>03</small>控制与行动队列</a><a href="#second4"><small>04</small>连击与英雄道途</a><a href="#second5"><small>05</small>治疗与死亡护甲</a><a href="#second6"><small>06</small>关系与旅店</a><a href="#second7"><small>07</small>一场失落军团遭遇</a><a href="#second8"><small>08</small>四场首领战</a><a href="#second9"><small>09</small>双肺伤害分配</a><a href="#second10"><small>10</small>路线与王国</a><a href="#second11"><small>11</small>反馈与设计代价</a></details><details data-for="compare"><summary>Ⅲ　对照与应用</summary><a href="#compare1"><small>01</small>关键规则对照</a><a href="#compare2"><small>02</small>医院药房推演</a><a href="#compare3"><small>03</small>验证办法与资料</a></details>
+<a class="tiny" href="#top">↑　回到封面</a></aside>
+<main>
+<div class="intro">
+<h2>四个人都活着，为什么还想撤退？</h2>
+<p>设想一场几乎没有掉血的胜利。修女却从 85 点压力升到了 100 点，精神判定失败。下一间房，她可能恰好在需要救人的时候放弃行动。上一场的损失，要到下一场才显现。</p>
+<p>一代要你估计这支队伍还能承受多少损耗。二代让你看见敌人的下一层格挡、同伴的致盲和一段正在恶化的关系，再决定用谁的行动解决哪件事。两代共享四个站位，玩家要处理的风险却有了不同的形状。</p>
+<p class="muted">范围为一代经典单人探险与二代「忏悔」模式，另设「王国」对照。含普通敌人及部分首领机制剧透。技能中文名采用通行译名或描述性简称，关键名词附英文。文中注明的算例用于隔离变量。</p>
+<div class="printonly paper-index"><h4>阅读目录</h4><div><div><b>Ⅰ　一代</b><ol><li><a href="#first1">阵位与尸体</a></li><li><a href="#first2">行动与先手</a></li><li><a href="#first3">输出与状态</a></li><li><a href="#first4">压力与死门</a></li><li><a href="#first5">配队与遭遇</a></li><li><a href="#first6">首领与收尾</a></li><li><a href="#first7">探险与撤退</a></li><li><a href="#first8">演出与局限</a></li></ol></div><div><b>Ⅱ　二代</b><ol><li><a href="#second1">从地牢到远征</a></li><li><a href="#second2">令牌与出手顺序</a></li><li><a href="#second3">控制与行动队列</a></li><li><a href="#second4">连击与英雄道途</a></li><li><a href="#second5">治疗与死亡护甲</a></li><li><a href="#second6">关系与旅店</a></li><li><a href="#second7">一场失落军团遭遇</a></li><li><a href="#second8">四场首领战</a></li><li><a href="#second9">双肺伤害分配</a></li><li><a href="#second10">路线与王国</a></li><li><a href="#second11">反馈与设计代价</a></li></ol></div><div><b>Ⅲ　对读</b><ol><li><a href="#compare1">关键规则对照</a></li><li><a href="#compare2">医院药房推演</a></li><li><a href="#compare3">验证办法与资料</a></li></ol></div></div></div>
+</div>
+<header id="first" class="part"><div><span>第 Ⅰ 卷　/　一代</span><h2>如何赢下下一场</h2><p>一个回合要阻止哪次攻击，一场战斗能容忍多少损耗，一次探险什么时候该撤。三个问题的答案会互相改变。</p></div><b aria-hidden="true">Ⅰ</b></header>
+<section id="first1"><div class="eyebrow">Ⅰ　/　01　 阵位与尸体</div><h3>一条直线怎样容纳这么多决策</h3>
+<p>双方各有四个位置，离敌人最近的称为 1 号位。技能同时受两个条件约束，使用者能从哪里发动，以及目标必须站在哪里。物理距离相同的两次换位，可以让一个人失去主攻技能，也可以让另一个人获得打击后排的机会。</p>
+<figure class="diagram"><div class="rankrow"><span><em>4</em>修女</span><span><em>3</em>瘟疫医生</span><span><em>2</em>赏金猎人</span><span><em>1</em>十字军</span></div><div class="rankrow enemy"><span><em>1</em>盾兵</span><span><em>2</em>剑兵</span><span><em>3</em>酒杯骷髅</span><span><em>4</em>弩手</span></div><figcaption>图 01　为了便于逐位阅读，两支队伍分行展示。上行最右与下行最左相邻。下文沿用这场假设的遗迹遭遇。</figcaption></figure>
+<table><caption>六种技能怎样切分同一条直线</caption><thead><tr><th scope="col">技能</th><th scope="col">自身站位</th><th scope="col">目标站位</th><th scope="col">命中以外的价值</th></tr></thead><tbody><tr><th scope="row">十字军 · 重击</th><td data-name="自身站位">1、2</td><td data-name="目标站位">1、2</td><td data-name="命中以外的价值">对邪秽增伤</td></tr><tr><th scope="row">十字军 · 圣矛</th><td data-name="自身站位">3、4</td><td data-name="目标站位">2、3、4</td><td data-name="命中以外的价值">自身前进一格，可借进攻恢复阵型</td></tr><tr><th scope="row">瘟疫医生 · 致盲毒气</th><td data-name="自身站位">3、4</td><td data-name="目标站位">同时打 3、4</td><td data-name="命中以外的价值">有机会让两名后排都失去一次行动</td></tr><tr><th scope="row">赏金猎人 · 收取赏金</th><td data-name="自身站位">1、2、3</td><td data-name="目标站位">1、2</td><td data-name="命中以外的价值">对标记目标增伤</td></tr><tr><th scope="row">赏金猎人 · 拉拽</th><td data-name="自身站位">全部</td><td data-name="目标站位">3 或 4</td><td data-name="命中以外的价值">前拉两格，附加标记</td></tr><tr><th scope="row">强盗 · 决斗突刺</th><td data-name="自身站位">2、3、4</td><td data-name="目标站位">1、2、3</td><td data-name="命中以外的价值">前进一格，开启反击</td></tr></tbody></table>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Crusader_%28Darkest_Dungeon%29">十字军 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon%29">瘟疫医生 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bounty_Hunter_%28Darkest_Dungeon%29">赏金猎人 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Highwayman_%28Darkest_Dungeon%29">强盗 ↗</a></div>
+<h4>拉到前排，危险就解除了吗？</h4>
+<p>学徒难度的酒杯骷髅（Bone Courtier）只有 10 点生命。酒杯直接伤害为 2～4 点，却能打到任意位置，附加 15 点基础压力。它的匕首只能打前两位，且没有这笔固定压力。弩手的远射和刺刀也有类似分工，但它们禁用主攻技能的站位不同。</p>
+<figure class="diagram rank-demo">
+<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="赏金猎人拉拽前后的敌方站位" data-srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot; data-visualize-standalone&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;赏金猎人拉拽前后的敌方站位&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(0 0 0 / 60%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 16px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  /* Keep explicit Plot ranges and sibling HTML keys on the page palette. */
+  --viz-page-series-1: var(--viz-series-1);
+  --viz-page-series-2: var(--viz-series-2);
+  --viz-page-series-3: var(--viz-series-3);
+  --viz-page-series-4: var(--viz-series-4);
+  --viz-page-series-5: var(--viz-series-5);
+  --viz-page-series-6: var(--viz-series-6);
+  --font-sans:
+    -apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;,
+    Helvetica, &quot;Apple Color Emoji&quot;, Arial, sans-serif, &quot;Segoe UI Emoji&quot;,
+    &quot;Segoe UI Symbol&quot;;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 8px);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Keep the floating Page header&#x27;s clearance inside the scrolling document. */
+html[data-visualize-page-header] {
+  padding-block-start: var(--page-header-clearance);
+  scroll-padding-block-start: var(--page-header-clearance);
+}
+
+html[data-visualize-page-inline-inset] &gt; body {
+  padding-inline: var(--page-content-inline-inset);
+}
+
+html &gt; body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-weight: var(--font-weight-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  font-weight: inherit;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+.table {
+  font-family: var(--font-sans);
+}
+
+h1 {
+  font-size: calc(var(--font-size-base) * 1.5);
+  line-height: 1.3333333333;
+}
+
+h2 {
+  font-size: calc(var(--font-size-base) * 1.25);
+  line-height: 1.4;
+}
+h3 {
+  font-size: calc(var(--font-size-base) * 1.125);
+  line-height: 1.5555555556;
+}
+h4 {
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+h5,
+h6 {
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+pre,
+pre code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(var(--font-size-base) * 0.875);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-family: var(--font-sans);
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.table :is(th, td):not(:last-child) {
+  padding-inline-end: calc(var(--font-size-base) * 1.5);
+}
+
+.table-responsive &gt; .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead :is(th, td) {
+  border-bottom-color: var(--border-strong, var(--input));
+  padding-block: calc(var(--font-size-base) / 2);
+  line-height: var(--font-size-base);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.table tbody :is(th, td) {
+  padding-block: calc(var(--font-size-base) * 0.625);
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 8px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align=&quot;right&quot;]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align=&quot;center&quot;]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget &gt; :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+[data-codex-dashboard-review-surface]:popover-open {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  cursor: var(--codex-dashboard-review-cursor, crosshair);
+}
+
+/* Also hide previews opened by focus, or still closing as review starts. */
+[data-codex-dashboard-commenting]
+  :is([role=&quot;tooltip&quot;], [data-visualize-tooltip-root]) {
+  display: none !important;
+}
+
+@supports not (top: anchor(top)) {
+  [data-codex-dashboard-annotation-hover] {
+    outline: 2px dashed var(--blue) !important;
+    outline-offset: -2px;
+  }
+}
+
+[data-codex-dashboard-review-overlay]:popover-open,
+[data-codex-dashboard-note-marker] {
+  all: initial;
+}
+
+[data-dashboard-inspection=&quot;available&quot;]:not(:focus-visible) {
+  outline: none;
+}
+
+[data-dashboard-inspection=&quot;current&quot;],
+[data-codex-dashboard-review-overlay]:popover-open {
+  outline: 2px solid var(--blue);
+  outline-offset: min(
+    3px,
+    calc(var(--dashboard-gap, 16px) / 4),
+    calc(var(--visualize-paint-gutter, 5px) - 2px)
+  );
+}
+
+[data-codex-dashboard-review-overlay]:popover-open {
+  position: fixed;
+  position-anchor: auto;
+  left: anchor(left);
+  top: anchor(top);
+  width: anchor-size(width);
+  height: anchor-size(height);
+  position-visibility: anchors-visible;
+  pointer-events: none;
+  /* Annotation targets range from individual table cells to whole blocks. */
+  border-radius: min(var(--radius-2xl), 20%);
+  outline-style: dashed;
+}
+
+[data-codex-dashboard-note-marker] {
+  position: absolute;
+  cursor: var(--codex-dashboard-review-cursor, crosshair);
+  left: 100%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 3px;
+  background: var(--color-background-info-solid, var(--blue));
+  box-shadow:
+    0 0 0 1px white,
+    0 4px 8px -2px rgb(0 0 0 / 16%);
+}
+
+[data-codex-dashboard-note-marker]:enabled {
+  pointer-events: auto;
+}
+
+[data-codex-dashboard-note-marker]:enabled:is(:hover, :focus-visible) {
+  scale: 1.08;
+  transform-origin: bottom left;
+}
+
+[data-dashboard-direct-editing]
+  &gt; :is(experimental-dash-block, dash-block)::part(header) {
+  touch-action: auto;
+  user-select: auto;
+}
+
+/* Outside the dot, contrast against the canvas and mask passing gridlines. */
+.viz-point-label {
+  fill: currentColor;
+  stroke: var(--color-background-primary, var(--background));
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* Plot can use the dot&#x27;s outline color as the hover fill, hiding the dot. */
+.viz-scatter-trend &gt; g &gt; [data-plot-highlight=&quot;guide&quot;] + circle[data-plot-highlight=&quot;point&quot;]:last-child,
+.viz-scatter-trend:not(:focus-visible) &gt; g &gt; circle[data-plot-highlight=&quot;point&quot;]:only-child {
+  display: none;
+}
+
+.viz-scatter-trend:focus-visible &gt; g &gt; circle[data-plot-highlight=&quot;point&quot;]:only-child {
+  fill: none;
+  stroke: currentColor;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+  --tooltip-ink: var(--foreground);
+}
+
+/* Plot scopes --foreground to the chart. Use the host color for its tooltip. */
+.tooltip.viz-readout {
+  --tooltip-ink: var(--color-text-primary);
+}
+
+/* Outrank pinned Plot styles for appearance only. Plot owns placement and overflow. */
+.tooltip,
+body .tooltip.viz-readout {
+  border: 1px solid var(--border);
+  corner-shape: var(--corner-shape);
+  font-family: var(--font-sans);
+  padding: 5px 12px;
+  border-color: color-mix(
+    in oklab,
+    light-dark(var(--primary-foreground), var(--tooltip-ink)) 5%,
+    transparent
+  );
+  border-radius: var(--radius-2xl);
+  color: light-dark(var(--primary-foreground), var(--tooltip-ink));
+  background: light-dark(var(--tooltip-ink), var(--popover));
+  box-shadow: none;
+  letter-spacing: -0.15px;
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+body .tooltip.viz-readout &gt; strong:only-child {
+  font-weight: inherit;
+}
+
+/* Keep values legible on the inverted surface without dimming series swatches. */
+:root .tooltip.viz-readout &gt; span:has(&gt; b),
+:root .tooltip.viz-readout &gt; span:has(&gt; b) &gt; b,
+:root .tooltip.viz-readout .viz-tooltip-detail {
+  color: inherit;
+}
+
+body .tooltip.viz-readout[data-reading=&quot;single&quot;] &gt; span &gt; .viz-tooltip-label + b,
+body .tooltip.viz-readout :is(.viz-tooltip-label, .viz-tooltip-detail) {
+  opacity: 0.75;
+  font-weight: var(--font-weight-normal);
+}
+
+body .tooltip.viz-readout &gt; span &gt; i {
+  top: 0.5lh;
+  translate: 0 -50%;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--foreground) 40%, var(--muted-foreground));
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+}
+
+small,
+.text-small {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+/* Match inline alignment without overriding a containing flex or grid layout. */
+.btn,
+.nav-link,
+.form-control,
+.form-select,
+.form-range,
+.form-check {
+  vertical-align: middle;
+}
+
+.btn,
+.nav-link {
+  --btn-size: calc(12px + 2 * var(--control-spacing, 12px));
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: inherit;
+  font-family: var(--font-sans);
+  height: fit-content;
+  min-height: var(--btn-size);
+  padding-inline: var(--control-spacing, 12px);
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.btn {
+  border-color: var(--border);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+}
+
+/* Codex Button size=&quot;compact&quot;; appearance stays with the button variant. */
+.btn-sm {
+  --btn-size: 24px;
+  padding-inline: 8px;
+  font-size: calc(var(--font-size-base) * 12 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 12 / 16), 1px);
+  line-height: 16px;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-link:not(:disabled):not([aria-disabled=&quot;true&quot;]):hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.btn-primary {
+  border-color: var(--border);
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: border-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: border-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--muted-foreground);
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(&gt; .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel &gt; [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel &gt; [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host&#x27;s design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker &gt; summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-picker &gt; summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls &gt; button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker &gt; summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls &gt; button &gt; svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls &gt; button::before,
+.viz-carousel-picker &gt; summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: &quot;&quot;;
+  pointer-events: none;
+}
+
+.viz-carousel-controls &gt; button:hover::before,
+.viz-carousel-picker &gt; summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker &gt; summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker &gt; summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options &gt; button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options &gt; [aria-current=&quot;true&quot;],
+.viz-carousel-options &gt; button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled=&quot;true&quot;] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding-inline: calc(4px + var(--control-spacing, 12px) / 2);
+  border-color: var(--input);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--popover) 96%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.4285714286;
+}
+.form-control:is(
+  [type=&quot;file&quot;],
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;],
+  [type=&quot;color&quot;]
+) {
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  line-height: 18px;
+}
+.form-control:is(
+  [type=&quot;date&quot;],
+  [type=&quot;datetime-local&quot;],
+  [type=&quot;month&quot;],
+  [type=&quot;week&quot;]
+) {
+  padding-inline: var(--control-spacing, 12px);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+  padding: 0;
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+  min-height: calc(10px + 2 * var(--control-spacing, 12px));
+  padding-inline: var(--control-spacing, 12px);
+  margin-inline-end: var(--control-spacing, 12px);
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  resize: vertical;
+  min-height: 96px;
+  padding: 8px 10px;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: none;
+}
+.form-control:disabled {
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  opacity: 1;
+}
+.form-control[aria-invalid=&quot;true&quot;] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 20%, transparent);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: fit-content;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  margin: 0;
+  /* The secondary icon role is 14px at compact density and 16px at web density. */
+  --icon-size: calc(10px + var(--control-spacing, 12px) / 2);
+  /* Settings dropdowns retain a 12px inset and a 4px text-to-chevron gap. */
+  padding: 0 calc(16px + var(--icon-size)) 0 12px;
+  outline: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  background-position:
+    calc(100% - 12px - var(--icon-size) / 2) 50%,
+    calc(100% - 12px - var(--icon-size) * 0.18) 50%;
+  background-repeat: no-repeat;
+  background-size: calc(var(--icon-size) * 0.32) calc(var(--icon-size) * 0.32);
+  cursor: var(--cursor-interaction, default);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.form-select :is(option, optgroup) {
+  color: var(--popover-foreground);
+  background-color: var(--popover);
+}
+
+.form-select :is(option, optgroup):disabled {
+  color: var(--muted-foreground);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.form-select:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.form-select:disabled {
+  opacity: 0.4;
+}
+
+.form-check {
+  display: flex;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  corner-shape: round;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  width: calc(10px + var(--control-spacing, 12px) / 2);
+  height: calc(10px + var(--control-spacing, 12px) / 2);
+  border-color: var(--border-strong, var(--input));
+  border-radius: calc(var(--radius-sm) / 2);
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:is(:checked, :indeterminate) {
+  border-color: var(--border-strong, var(--input));
+  background-color: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+  background-color: var(--foreground);
+}
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:indeterminate::before {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 65%;
+  height: 6.65%;
+  margin: auto;
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  mask: none;
+  content: &quot;&quot;;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  border-radius: var(--radius-full);
+  width: 16px;
+  height: 16px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 0;
+  background: radial-gradient(
+    circle,
+    var(--primary-foreground) 0 3px,
+    var(--foreground) 3px
+  );
+  box-shadow: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+.form-check:not(.form-switch) .form-check-input[type=&quot;radio&quot;]:disabled,
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;radio&quot;]:disabled
+  + .form-check-label {
+  opacity: 0.5;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  border-color: #fff;
+  background: #fff;
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--blue);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+  outline: none;
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--primary);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  outline: none;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: transparent;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  margin-top: -9px;
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Outline the native track and thumb, preserving the larger input hit area. */
+.form-range:focus-visible::-webkit-slider-runnable-track {
+  outline: 2px auto Highlight;
+  outline-color: -webkit-focus-ring-color;
+}
+
+.form-range::-moz-range-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.form-range:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed=&quot;true&quot;],
+  [aria-selected=&quot;true&quot;],
+  .is-selected
+) {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--blue);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Web recipes are the default, including on renderers without inline style queries. */
+@supports (border-radius: if(style(--corner-shape: round): 1px; else: 2px)) {
+  /* Match the host&#x27;s proportional text-sm scale at every text preference. */
+  .tooltip,
+  body .tooltip.viz-readout,
+  .viz-badge,
+  .btn,
+  .nav-link,
+  .form-control,
+  .form-select {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 14 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 13 / 14), 1px)
+    );
+  }
+
+  .btn-sm {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 12 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 12 / 14), 1px)
+    );
+  }
+
+  .btn,
+  .nav-link,
+  .form-select {
+    border-radius: if(
+      style(--corner-shape: round): var(--radius-full); else: var(--radius-lg)
+    );
+  }
+
+  .form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+    border-radius: if(
+      style(--corner-shape: round): calc(var(--radius-sm) / 2);
+        else: calc(var(--radius-lg) * 0.4)
+    );
+  }
+
+  .tooltip,
+  body .tooltip.viz-readout {
+    font-weight: if(
+      style(--corner-shape: round): 600; else: var(--font-weight-normal)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(&gt; .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker &gt; summary,
+  .form-control,
+  .form-select {
+    --btn-size: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+  .form-control:is(
+    [type=&quot;file&quot;],
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;week&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;color&quot;]
+  ) {
+    height: 44px;
+    min-height: 44px;
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+
+  .form-control[type=&quot;file&quot;]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type=&quot;color&quot;] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;week&quot;]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: &quot;&quot;;
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+svg:where([viewBox], :not([height$=&quot;%&quot;])) {
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html:where([data-visualize-live]) &gt; body {
+  line-height: var(--font-line-height-base);
+}
+
+:where(html[data-visualize-live]) table,
+:where(html[data-visualize-live]) .table {
+  font: inherit;
+}
+
+:where(html[data-visualize-live]) small,
+:where(html[data-visualize-live]) .text-small {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:where(html[data-visualize-live]) .table thead :is(th, td) {
+  line-height: inherit;
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
+&lt;script&gt;(() =&gt; {
+  const root = document.documentElement;
+  const mediaQuery = globalThis.matchMedia(&quot;(prefers-color-scheme: dark)&quot;);
+  const apply = Reflect.apply;
+  const isArray = Array.isArray;
+  const hasOwn = Object.hasOwn;
+  const parentWindow = globalThis.parent;
+  const stringify = JSON.stringify;
+  const parse = JSON.parse;
+  const encode = TextEncoder.prototype.encode.bind(new TextEncoder());
+  const initialStateElement = document.getElementById(
+    &quot;codex-visualization-widget-state&quot;,
+  );
+  const initialGlobals = parse(initialStateElement?.textContent ?? &quot;{}&quot;);
+  initialStateElement?.remove();
+  /** @type {Record&lt;string, unknown&gt; | null} */
+  let state = initialGlobals.widgetState ?? null;
+  const statePersistence = initialGlobals.statePersistence ?? &quot;none&quot;;
+  let nextStateRequestId = 0;
+  /** @type {Map&lt;number, { resolve: () =&gt; void; reject: (error: Error) =&gt; void; timeout: ReturnType&lt;typeof globalThis.setTimeout&gt;; serializedState: string }&gt;} */
+  const pendingStateWrites = new Map();
+  const persistenceError = () =&gt;
+    Object.assign(
+      new Error(&quot;The host could not persist the widget state update&quot;),
+      {
+        code: -32000,
+        data: { code: &quot;widget_state_persistence_failed&quot;, retryable: false },
+      },
+    );
+  /**
+   * @param {object} prototype
+   * @param {string} property
+   */
+  const getPrototypeGetter = (prototype, property) =&gt; {
+    // oxlint-disable-next-line typescript/unbound-method -- invoked through captured Reflect.apply
+    const getter = Object.getOwnPropertyDescriptor(prototype, property)?.get;
+    if (getter == null) {
+      throw new Error(`Missing ${property} getter`);
+    }
+    return getter;
+  };
+  const getMessageData = getPrototypeGetter(MessageEvent.prototype, &quot;data&quot;);
+  const getMessagePorts = getPrototypeGetter(MessageEvent.prototype, &quot;ports&quot;);
+  const getMessageSource = getPrototypeGetter(MessageEvent.prototype, &quot;source&quot;);
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const addHostMessageListener = MessagePort.prototype.addEventListener;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const postHostMessage = MessagePort.prototype.postMessage;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const startHostPort = MessagePort.prototype.start;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const stopMessagePropagation = Event.prototype.stopImmediatePropagation;
+  /** @type {MessagePort | null} */
+  let hostPort = null;
+  const postToHost = (type, payload) =&gt; {
+    if (hostPort != null) {
+      apply(postHostMessage, hostPort, [{ type, ...payload }]);
+    }
+  };
+  // The preview shell owns image writes. Match the Page host&#x27;s one trusted
+  // menu click, then pass only that PNG over a single-use reply port. Capture
+  // the browser methods before the authored fragment can replace them.
+  if (initialGlobals.copyCapability) {
+    // oxlint-disable-next-line typescript/unbound-method -- called with captured Reflect.apply
+    const path = Event.prototype.composedPath;
+    // oxlint-disable-next-line typescript/unbound-method -- called with captured Reflect.apply
+    const matches = Element.prototype.matches;
+    const label = getPrototypeGetter(Node.prototype, &quot;textContent&quot;);
+    const phase = getPrototypeGetter(Event.prototype, &quot;eventPhase&quot;);
+    const now = performance.now.bind(performance);
+    const send = parentWindow.postMessage.bind(parentWindow);
+    const Channel = MessageChannel;
+    let click;
+    globalThis.addEventListener(
+      &quot;click&quot;,
+      (event) =&gt; {
+        if (!event.isTrusted) return;
+        click = undefined;
+        const nodes = apply(path, event, []);
+        for (let i = 0; i &lt; nodes.length; i++) {
+          const node = nodes[i];
+          if (
+            node instanceof Element &amp;&amp;
+            apply(matches, node, [
+              &#x27;[role=&quot;menu&quot;]:popover-open &gt; button[role=&quot;menuitem&quot;][data-dashboard-action=&quot;copyImage&quot;]:enabled:not([aria-disabled=&quot;true&quot;])&#x27;,
+            ]) &amp;&amp;
+            apply(label, node, []) === &quot;Copy as image&quot;
+          ) {
+            click = { event, used: false, expires: now() + 5000 };
+            return;
+          }
+        }
+      },
+      true,
+    );
+    globalThis.addEventListener(
+      &quot;visualization-copy-image&quot;,
+      (event) =&gt; {
+        const current = click;
+        if (
+          !current ||
+          current.used ||
+          !current.event.isTrusted ||
+          !apply(phase, current.event, [])
+        )
+          return;
+        current.used = true;
+        const { port1, port2 } = new Channel();
+        const receipt = new Promise((resolve, reject) =&gt; {
+          const timer = globalThis.setTimeout(() =&gt; {
+            port1.close();
+            resolve(false);
+          }, 5500);
+          port1.onmessage = ({ data }) =&gt; {
+            globalThis.clearTimeout(timer);
+            port1.close();
+            if (data !== true &amp;&amp; current !== click)
+              reject(new Error(&quot;Copy superseded&quot;));
+            else resolve(data === true ? undefined : false);
+          };
+        });
+        // In WebKit only a window message sent during the click, before PNG
+        // encoding or a MessagePort hop, carries the browser&#x27;s user gesture.
+        send(
+          {
+            type: &quot;dashboard-copy-image&quot;,
+            capability: initialGlobals.copyCapability,
+          },
+          &quot;*&quot;,
+          [port2],
+        );
+        event.detail.respondWith(receipt);
+        Promise.resolve(event.detail.png).then(
+          (png) =&gt;
+            port1.postMessage(
+              current === click &amp;&amp; now() &lt;= current.expires ? png : null,
+            ),
+          () =&gt; port1.postMessage(null),
+        );
+      },
+      true,
+    );
+  }
+  const openExternal = ({ href }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;open-external&quot;, { href });
+    }
+  };
+  const sendFollowUpMessage = ({ context, prompt, title }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;follow-up&quot;, { context, prompt, title });
+    }
+    return Promise.resolve();
+  };
+  /**
+   * @param {Record&lt;string, unknown&gt; | ((previous: Record&lt;string, unknown&gt; | null) =&gt; Record&lt;string, unknown&gt;)} next
+   * @returns {Promise&lt;void&gt;}
+   */
+  const setWidgetState = async (next) =&gt; {
+    const nextState = typeof next === &quot;function&quot; ? next(state) : next;
+    if (
+      nextState == null ||
+      typeof nextState !== &quot;object&quot; ||
+      isArray(nextState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const inputState = stringify(
+      nextState,
+      (_key, /** @type {unknown} */ value) =&gt; {
+        if (
+          typeof value === &quot;undefined&quot; ||
+          typeof value === &quot;function&quot; ||
+          typeof value === &quot;symbol&quot; ||
+          (typeof value === &quot;number&quot; &amp;&amp; !Number.isFinite(value))
+        ) {
+          throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+        }
+        return value;
+      },
+    );
+    const parsedState = parse(inputState);
+    if (
+      parsedState == null ||
+      typeof parsedState !== &quot;object&quot; ||
+      isArray(parsedState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const storedState = {
+      modelContent: null,
+      privateContent: null,
+      ...parsedState,
+    };
+    const serializedState = stringify(storedState);
+    if (encode(serializedState).length &gt; 16 * 1024) {
+      throw new TypeError(
+        &quot;Widget state must be a JSON object of at most 16 KiB&quot;,
+      );
+    }
+    if (
+      hasOwn(storedState, &quot;imageIds&quot;) &amp;&amp;
+      (!isArray(storedState.imageIds) ||
+        storedState.imageIds.some(
+          (/** @type {unknown} */ id) =&gt; typeof id !== &quot;string&quot;,
+        ))
+    ) {
+      throw new TypeError(&quot;Widget state imageIds must be an array of strings&quot;);
+    }
+    if (storedState.imageIds?.length &gt; 0) {
+      throw Object.assign(
+        new TypeError(&quot;Visualization state does not support image attachments&quot;),
+        { code: -32602, data: { code: &quot;images_unsupported&quot; } },
+      );
+    }
+    state = storedState;
+    globalThis.openai.widgetState = state;
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: { widgetState: state } },
+      }),
+    );
+    if (statePersistence === &quot;none&quot;) {
+      throw persistenceError();
+    }
+    const id = ++nextStateRequestId;
+    return new Promise((resolve, reject) =&gt; {
+      const timeout = globalThis.setTimeout(() =&gt; {
+        pendingStateWrites.delete(id);
+        reject(persistenceError());
+      }, 30_000);
+      pendingStateWrites.set(id, { resolve, reject, timeout, serializedState });
+      postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+    });
+  };
+  const bindingElement = document.getElementById(&quot;codex-visualization-bindings&quot;);
+  const mockElement = document.getElementById(&quot;codex-connector-mocks&quot;);
+  const fileElement = document.getElementById(&quot;codex-preview-files&quot;);
+  const connectorGlobals = {};
+  if (bindingElement != null || mockElement != null || fileElement != null) {
+    const bindings = parse(bindingElement?.textContent ?? &quot;{}&quot;);
+    bindingElement?.remove();
+    const values = new Map();
+    for (const [name, binding] of Object.entries(bindings)) {
+      if (binding.type === &quot;json&quot;) values.set(name, structuredClone(binding.value));
+    }
+    const pending = [bindings];
+    while (pending.length) {
+      const object = pending.pop();
+      Object.freeze(object);
+      for (const child of Object.values(object)) {
+        if (child !== null &amp;&amp; typeof child === &quot;object&quot;) pending.push(child);
+      }
+    }
+    const updates = [];
+    if (mockElement != null) {
+      const mocks = Object.entries(parse(mockElement.textContent));
+      mockElement.remove();
+      for (const [name, value] of mocks) {
+        values.set(name, value);
+        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;json&quot;, value } });
+      }
+    }
+    if (fileElement != null) {
+      const files = parse(fileElement.textContent);
+      fileElement.remove();
+      const blobs = new Map();
+      const urls = [];
+      for (const [name, binding] of Object.entries(bindings)) {
+        if (binding.type !== &quot;file&quot; || !hasOwn(files, binding.path)) continue;
+        const file = files[binding.path];
+        let blob = blobs.get(binding.path);
+        if (blob == null) {
+          const bytes = Uint8Array.fromBase64?.(file.base64) ??
+            Uint8Array.from(atob(file.base64), (char) =&gt; char.charCodeAt(0));
+          blob = new Blob([bytes], { type: file.mimeType });
+          blobs.set(binding.path, blob);
+        }
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        values.set(name, { name: file.name, blob, url });
+        updates.push({ name, revision: 1, state: &quot;ready&quot;, value: { type: &quot;file&quot;, ...file } });
+      }
+      globalThis.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
+        // A persisted pagehide can restore this same document and its subscriptions.
+        if (event.persisted) return;
+        for (const url of urls) URL.revokeObjectURL(url);
+        urls.length = 0;
+      });
+    }
+    if (mockElement != null || fileElement != null) connectorGlobals.visualizationData = { updates };
+    connectorGlobals.visualization = {
+      get bindings() {
+        return bindings;
+      },
+      /** @param {string} name @param {(value: unknown) =&gt; void} callback */
+      onData(name, callback) {
+        if (typeof callback !== &quot;function&quot;) {
+          throw new TypeError(&quot;onData requires a callback&quot;);
+        }
+        try {
+          callback(values.get(name));
+        } catch (error) {
+          // oxlint-disable-next-line no-console -- Keep authored callback failures local.
+          console.error(&quot;Live visualization data callback failed&quot;, error);
+        }
+        // A static preview delivers the current value once per subscription.
+        return () =&gt; {};
+      },
+    };
+  }
+  const syncTheme = () =&gt; {
+    const theme = mediaQuery.matches ? &quot;dark&quot; : &quot;light&quot;;
+    root.dataset.theme = theme;
+    globalThis.openai = {
+      ...globalThis.openai,
+      ...connectorGlobals,
+      openExternal,
+      sendFollowUpMessage,
+      setWidgetState,
+      theme,
+      visualizationStyleVariables: {},
+      visualizationTheme: theme,
+      widgetState: state,
+      statePersistence,
+      stateModelContext: &quot;none&quot;,
+    };
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: globalThis.openai },
+      }),
+    );
+  };
+  const sendHeight = () =&gt; {
+    postToHost(&quot;height&quot;, {
+      height: Math.ceil(
+        Math.max(
+          document.body.scrollHeight,
+          document.body.getBoundingClientRect().height,
+        ),
+      ),
+    });
+  };
+
+  globalThis.addEventListener(
+    &quot;message&quot;,
+    (event) =&gt; {
+      const data = apply(getMessageData, event, []);
+      const ports = apply(getMessagePorts, event, []);
+      const source = apply(getMessageSource, event, []);
+      if (
+        hostPort != null ||
+        source !== parentWindow ||
+        typeof data !== &quot;object&quot; ||
+        data?.type !== &quot;codex-visualization-initialize&quot; ||
+        !isArray(ports) ||
+        ports.length !== 1
+      ) {
+        return;
+      }
+      apply(stopMessagePropagation, event, []);
+      const nextHostPort = ports[0];
+      try {
+        apply(addHostMessageListener, nextHostPort, [
+          &quot;message&quot;,
+          (event) =&gt; {
+            const data = apply(getMessageData, event, []);
+            if (typeof data === &quot;object&quot; &amp;&amp; data?.type === &quot;measure&quot;) {
+              sendHeight();
+            } else if (
+              typeof data === &quot;object&quot; &amp;&amp;
+              data?.type === &quot;widget-state-result&quot;
+            ) {
+              /** @type {unknown} */
+              const id = data.id;
+              if (typeof id !== &quot;number&quot;) {
+                return;
+              }
+              const pending = pendingStateWrites.get(id);
+              if (pending != null) {
+                pendingStateWrites.delete(id);
+                globalThis.clearTimeout(pending.timeout);
+                if (data.ok === true) {
+                  pending.resolve();
+                } else {
+                  pending.reject(persistenceError());
+                }
+              }
+            }
+          },
+        ]);
+        apply(startHostPort, nextHostPort, []);
+      } catch {
+        return;
+      }
+      hostPort = nextHostPort;
+      for (const [id, { serializedState }] of pendingStateWrites) {
+        postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+      }
+      sendHeight();
+    },
+    { capture: true },
+  );
+  document.currentScript?.remove();
+  mediaQuery.addEventListener(&quot;change&quot;, syncTheme);
+  globalThis.addEventListener(&quot;click&quot;, (event) =&gt; {
+    if (event.defaultPrevented) {
+      return;
+    }
+    let element = null;
+    if (event.target instanceof globalThis.Element) {
+      element = event.target;
+    } else if (event.target instanceof globalThis.Node) {
+      element = event.target.parentElement;
+    }
+    const link = element?.closest(&quot;a[href]&quot;);
+    const href = link?.getAttribute(&quot;href&quot;);
+    if (href == null) {
+      return;
+    }
+    if (href.startsWith(&quot;#&quot;)) {
+      let id;
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        return;
+      }
+      const target = id.length === 0 ? root : document.getElementById(id);
+      if (
+        target == null ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      event.preventDefault();
+      postToHost(&quot;scroll-to&quot;, {
+        top: target.getBoundingClientRect().top + globalThis.scrollY,
+      });
+      return;
+    }
+    event.preventDefault();
+    openExternal({ href });
+  });
+  new ResizeObserver(sendHeight).observe(document.body);
+  syncTheme();
+})();
+&lt;/script&gt;
+&lt;div id=&quot;dd-rank-study&quot;&gt;
+  &lt;style&gt;
+    #dd-rank-study {
+      --ink:color-mix(in srgb,var(--foreground) 78%,var(--background));
+      --paper:color-mix(in srgb,var(--foreground) 4%,var(--background));
+      --tone:var(--viz-series-1);
+      --edge:color-mix(in srgb,var(--tone) 74%,var(--foreground));
+      display:grid;gap:12px;min-width:0;
+    }
+    #dd-rank-study .dd-board {display:grid;grid-template-columns: 3.3em repeat(4,minmax(0,1fr));align-items:center;text-align:center;gap:6px 0;position:relative}
+    #dd-rank-study .dd-stage {text-align:left;font-weight:500}
+    #dd-rank-study .dd-tile {margin:0 3px;background:var(--paper);border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 8px;padding:7px 0;min-width:0;line-height:1.45}
+    #dd-rank-study .dd-tile svg {width:32px;height:32px;color:var(--ink)}
+    #dd-rank-study .dd-tile.dd-focus {background:color-mix(in srgb,var(--tone) 14%,var(--background));box-shadow:inset 0 0 0 1.2px var(--edge);font-weight:500}
+    #dd-rank-study .dd-tile.dd-focus svg {color:var(--edge)}
+    #dd-rank-study .dd-lane {grid-column:2/-1;width:100%;height:37px;display:block;color:var(--edge);overflow:visible}
+    #dd-rank-study .dd-brief {display:flex;flex-wrap:wrap;gap:5px 14px;align-items:baseline;min-width:0}
+    #dd-rank-study .dd-lead {font-weight:500}
+    #dd-rank-study .dd-key {width:10px;height:10px;display:inline-block;margin-right:6px;transform:rotate(45deg);background:var(--edge)}
+    @media (max-width:470px){
+      #dd-rank-study .dd-tile {flex-direction:column;margin:0 2px;font-size:13px}
+      #dd-rank-study .dd-tile svg {width:28px;height:28px}
+      #dd-rank-study .dd-board {grid-template-columns: 2.6em repeat(4,minmax(0,1fr))}
+    }
+  &lt;/style&gt;
+  &lt;svg aria-hidden=&quot;true&quot; width=&quot;0&quot; height=&quot;0&quot; style=&quot;position:absolute;overflow:hidden&quot; fill=&quot;none&quot;&gt;
+    &lt;defs&gt;
+      &lt;symbol id=&quot;dd-shield&quot; viewBox=&quot;0 0 36 36&quot;&gt;
+        &lt;path d=&quot;M18 3Q23 7 31 8L30 19Q29 27 18 33Q7 27 6 19L5 8Q13 7 18 3Z&quot; fill=&quot;currentColor&quot; fill-opacity=&quot;.09&quot;/&gt;
+        &lt;path d=&quot;M18 7L27 11L26 20Q25 24 18 29Q11 24 10 20L9 11Z&quot; stroke-width=&quot;1.1&quot;/&gt;
+        &lt;path d=&quot;M18 7V29M10 16H26&quot;/&gt;&lt;circle cx=&quot;18&quot; cy=&quot;16&quot; r=&quot;2.8&quot; fill=&quot;var(--background)&quot;/&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;dd-sword&quot; viewBox=&quot;0 0 36 36&quot;&gt;
+        &lt;path d=&quot;M12 19L26 5L32 4L31 10L17 24Z&quot; fill=&quot;currentColor&quot; fill-opacity=&quot;.09&quot;/&gt;
+        &lt;path d=&quot;M29 7L15 21&quot; stroke-width=&quot;1.1&quot;/&gt;
+        &lt;path d=&quot;M8 16L9 19L17 27L20 28M10 21L4.5 26.5L9.5 31.5L15 26M7 25L11 29&quot;/&gt;
+        &lt;circle cx=&quot;5&quot; cy=&quot;31&quot; r=&quot;2&quot;/&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;dd-cup&quot; viewBox=&quot;0 0 36 36&quot;&gt;
+        &lt;path d=&quot;M7 6H29L27 14Q25 21 18 21T9 14Z&quot; fill=&quot;currentColor&quot; fill-opacity=&quot;.11&quot;/&gt;
+        &lt;path d=&quot;M8 10H28M16 21V26Q16 29 10 30V32H26V30Q20 29 20 26V21M15 24H21&quot;/&gt;
+        &lt;path d=&quot;M18 12L21 15L18 18L15 15Z&quot; fill=&quot;currentColor&quot; stroke-width=&quot;1&quot;/&gt;
+        &lt;path d=&quot;M6 6V4H30V6Z&quot;/&gt;
+      &lt;/symbol&gt;
+      &lt;symbol id=&quot;dd-bow&quot; viewBox=&quot;0 0 36 36&quot;&gt;
+        &lt;path d=&quot;M3 18Q17 2 33 18M4 17L18 23L32 17&quot; /&gt;
+        &lt;path d=&quot;M16 11H20L21 31H15Z&quot; fill=&quot;var(--background)&quot;/&gt;
+        &lt;path d=&quot;M18 23V3M15 7L18 3L21 7M15 25H21M13 12H23M3 16V20M33 16V20&quot;/&gt;
+      &lt;/symbol&gt;
+    &lt;/defs&gt;
+  &lt;/svg&gt;
+  &lt;h3&gt;赏金猎人 · 成功拉近两格&lt;/h3&gt;
+  &lt;div class=&quot;viz-controls&quot; role=&quot;group&quot; aria-label=&quot;起始位置与拉拽目标&quot;&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-case=&quot;cup3&quot; aria-pressed=&quot;true&quot;&gt;酒杯 3→1&lt;/button&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-case=&quot;cup4&quot; aria-pressed=&quot;false&quot;&gt;酒杯 4→2&lt;/button&gt;
+    &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-case=&quot;bow4&quot; aria-pressed=&quot;false&quot;&gt;弩手 4→2&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;dd-board&quot; role=&quot;img&quot; aria-label=&quot;敌方阵位变化&quot;&gt;
+    &lt;span class=&quot;dd-stage text-small text-muted&quot;&gt;敌方&lt;/span&gt;
+    &lt;span class=&quot;text-small&quot;&gt;1 号位&lt;/span&gt;&lt;span class=&quot;text-small&quot;&gt;2 号位&lt;/span&gt;&lt;span class=&quot;text-small&quot;&gt;3 号位&lt;/span&gt;&lt;span class=&quot;text-small&quot;&gt;4 号位&lt;/span&gt;
+    &lt;span class=&quot;dd-stage&quot;&gt;拉前&lt;/span&gt;
+    &lt;div class=&quot;dd-tile&quot;&gt;&lt;/div&gt;&lt;div class=&quot;dd-tile&quot;&gt;&lt;/div&gt;&lt;div class=&quot;dd-tile&quot;&gt;&lt;/div&gt;&lt;div class=&quot;dd-tile&quot;&gt;&lt;/div&gt;
+    &lt;svg class=&quot;dd-lane&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;defs&gt;&lt;marker id=&quot;dd-arrow&quot; viewBox=&quot;0 0 12 12&quot; markerWidth=&quot;12&quot; markerHeight=&quot;12&quot; refX=&quot;10&quot; refY=&quot;6&quot; orient=&quot;auto&quot; markerUnits=&quot;userSpaceOnUse&quot;&gt;&lt;path d=&quot;M2 1L10 6L2 11&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;
+      &lt;path class=&quot;dd-link&quot; marker-end=&quot;url(#dd-arrow)&quot;/&gt;
+    &lt;/svg&gt;
+    &lt;span class=&quot;dd-stage&quot;&gt;拉后&lt;/span&gt;
+    &lt;div class=&quot;dd-tile&quot;&gt;&lt;/div&gt;&lt;div class=&quot;dd-tile&quot;&gt;&lt;/div&gt;&lt;div class=&quot;dd-tile&quot;&gt;&lt;/div&gt;&lt;div class=&quot;dd-tile&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;dd-brief&quot; role=&quot;status&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;true&quot;&gt;
+    &lt;span class=&quot;dd-lead&quot;&gt;&lt;span class=&quot;dd-key&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;span class=&quot;dd-action&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+    &lt;span class=&quot;dd-detail&quot;&gt;&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+(() =&gt; {
+  const root = document.getElementById(&#x27;dd-rank-study&#x27;);
+  const names = {shield:&#x27;盾兵&#x27;,sword:&#x27;剑兵&#x27;,cup:&#x27;酒杯&#x27;,bow:&#x27;弩手&#x27;};
+  const choices = {
+    cup3:{name:&#x27;cup&#x27;,rank:3,action:&#x27;只能用匕首&#x27;,detail:&#x27;只打我方前两位，技能不附加压力&#x27;},
+    cup4:{name:&#x27;cup&#x27;,rank:4,action:&#x27;可用酒杯或匕首&#x27;,detail:&#x27;酒杯可打任意位置，基础压力 +15&#x27;},
+    bow4:{name:&#x27;bow&#x27;,rank:4,action:&#x27;只能用刺刀&#x27;,detail:&#x27;只打我方前两位，出招后退一格&#x27;}
+  };
+  const tiles = root.querySelectorAll(&#x27;.dd-tile&#x27;);
+  const btns = root.querySelectorAll(&#x27;[data-case]&#x27;);
+  const lane = root.querySelector(&#x27;.dd-lane&#x27;);
+  let current = &#x27;cup3&#x27;;
+  function link(){
+    const w = lane.clientWidth;
+    const start = w*(choices[current].rank-.5)/4;
+    const end = start-w/2;
+    root.querySelector(&#x27;.dd-link&#x27;).setAttribute(&#x27;d&#x27;,&#x27;M&#x27;+start+&#x27; 1 C&#x27;+start+&#x27; 27 &#x27;+end+&#x27; 10 &#x27;+end+&#x27; 36&#x27;);
+  }
+  function draw(value){
+    current = Object.hasOwn(choices,value) ? value : &#x27;cup3&#x27;;
+    const opt = choices[current];
+    const before = current===&#x27;cup4&#x27;?[&#x27;shield&#x27;,&#x27;sword&#x27;,&#x27;bow&#x27;,&#x27;cup&#x27;]:[&#x27;shield&#x27;,&#x27;sword&#x27;,&#x27;cup&#x27;,&#x27;bow&#x27;];
+    const after = before.slice();
+    after.splice(opt.rank-3,0,after.splice(opt.rank-1,1)[0]);
+    root.style.setProperty(&#x27;--tone&#x27;,opt.name===&#x27;cup&#x27;?&#x27;var(--viz-series-1)&#x27;:&#x27;var(--viz-series-2)&#x27;);
+    btns.forEach(b=&gt;b.setAttribute(&#x27;aria-pressed&#x27;,String(b.dataset.case===current)));
+    before.concat(after).forEach((unit,i)=&gt;{
+      const tile=tiles[i];
+      tile.classList.toggle(&#x27;dd-focus&#x27;,unit===opt.name);
+      const svg=document.createElementNS(&#x27;http://www.w3.org/2000/svg&#x27;,&#x27;svg&#x27;);
+      svg.setAttribute(&#x27;fill&#x27;,&#x27;none&#x27;);
+      svg.setAttribute(&#x27;stroke&#x27;,&#x27;currentColor&#x27;);
+      svg.setAttribute(&#x27;stroke-width&#x27;,&#x27;1.65&#x27;);
+      svg.setAttribute(&#x27;stroke-linejoin&#x27;,&#x27;round&#x27;);
+      svg.setAttribute(&#x27;stroke-linecap&#x27;,&#x27;round&#x27;);
+      svg.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
+      const use=document.createElementNS(svg.namespaceURI,&#x27;use&#x27;);
+      use.setAttribute(&#x27;href&#x27;,&#x27;#dd-&#x27;+unit);
+      svg.append(use);
+      const text=document.createElement(&#x27;span&#x27;);
+      text.textContent=names[unit];
+      tile.replaceChildren(svg,text);
+    });
+    const list=units=&gt;units.map(x=&gt;names[x]).join(&#x27;、&#x27;);
+    root.querySelector(&#x27;.dd-board&#x27;).setAttribute(&#x27;aria-label&#x27;,&#x27;敌方从前到后，拉近前为&#x27;+list(before)+&#x27;，拉近后为&#x27;+list(after));
+    root.querySelector(&#x27;.dd-action&#x27;).textContent=opt.action;
+    root.querySelector(&#x27;.dd-detail&#x27;).textContent=opt.detail;
+    link();
+  }
+  const restore = state=&gt;draw(state?.privateContent?.choice);
+  btns.forEach(b=&gt;b.addEventListener(&#x27;click&#x27;,()=&gt;{
+    draw(b.dataset.case);
+    const active = choices[current];
+    window.openai?.setWidgetState?.({modelContent:{target:names[active.name],from:active.rank,to:active.rank-2},privateContent:{choice:current}})?.catch(()=&gt;{});
+  }));
+  restore(window.openai?.widgetState ?? {privateContent:{choice:'cup4'}});
+  window.addEventListener(&#x27;openai:set_globals&#x27;,event=&gt;{
+    const globals=event.detail?.globals;
+    if (globals &amp;&amp; &#x27;widgetState&#x27; in globals) restore(globals.widgetState);
+  });
+  new ResizeObserver(link).observe(lane);
+})();
+&lt;/script&gt;
+
+&lt;script&gt;
+(() =&gt; {
+  let positioningReady = window.FloatingUIDOM
+    ? Promise.resolve(window.FloatingUIDOM)
+    : null;
+  const loadScript = (src) =&gt; new Promise((resolve, reject) =&gt; {
+    const script = document.createElement(&quot;script&quot;);
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () =&gt; {
+      script.remove();
+      reject(new Error(&quot;Could not load tooltip positioning&quot;));
+    };
+    document.head.appendChild(script);
+  });
+  const loadPositioning = async () =&gt; {
+    const domUrl = &quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;;
+    const preload = document.createElement(&quot;link&quot;);
+    preload.rel = &quot;preload&quot;;
+    preload.as = &quot;script&quot;;
+    preload.href = domUrl;
+    document.head.appendChild(preload);
+    try {
+      if (window.FloatingUICore == null) {
+        await loadScript(&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;);
+      }
+      await loadScript(domUrl);
+      return window.FloatingUIDOM;
+    } finally {
+      preload.remove();
+    }
+  };
+  const getPositioning = () =&gt; positioningReady ??= loadPositioning().catch((error) =&gt; {
+    positioningReady = null;
+    throw error;
+  });
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  let activeTrigger = null;
+  let tooltip = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let lastPointerWasTouch = false;
+  let pinnedByTouch = false;
+
+  const getTrigger = (event) =&gt; {
+    for (const target of event.composedPath()) {
+      if (target?.nodeType === Node.ELEMENT_NODE) {
+        const trigger = target.closest(&quot;[data-tooltip]&quot;);
+        if (trigger) return trigger;
+      }
+    }
+    return null;
+  };
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const closeTooltip = () =&gt; {
+    pinnedByTouch = false;
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+  };
+  const updatePosition = (trigger, floating, { computePosition, flip, offset, shift, size }) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip();
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    const request = positionRequest;
+    void getPositioning().then((positioning) =&gt; {
+      if (request !== positionRequest || !trigger.isConnected) return;
+      autoUpdateCleanup = positioning.autoUpdate(trigger, floating, () =&gt; {
+        updatePosition(trigger, floating, positioning);
+      });
+    }).catch(() =&gt; {
+      if (request === positionRequest) closeTooltip();
+    });
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    openTooltip(trigger);
+  };
+  const handlePointer = (event) =&gt; {
+    lastPointerWasTouch =
+      event.type === &quot;pointerdown&quot; &amp;&amp; event.pointerType === &quot;touch&quot;;
+  };
+  const handleTouchClick = (event) =&gt; {
+    const isTouch = event.pointerType === &quot;touch&quot; || lastPointerWasTouch;
+    lastPointerWasTouch = false;
+    if (!isTouch || event.detail === 0) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (
+      trigger == null ||
+      !trigger.isConnected ||
+      getContent(trigger).length === 0 ||
+      (pinnedByTouch &amp;&amp; activeTrigger === trigger)
+    ) {
+      if (pinnedByTouch) {
+        closeTooltip();
+      }
+      return;
+    }
+    openTooltip(trigger);
+    pinnedByTouch = activeTrigger === trigger;
+    window.setTimeout(() =&gt; {
+      if (activeTrigger === trigger &amp;&amp; !trigger.isConnected) {
+        closeTooltip();
+      }
+    }, 0);
+  };
+  const handleLeave = (event) =&gt; {
+    if (pinnedByTouch) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      openTooltip(trigger);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    lastPointerWasTouch = false;
+    const trigger = getTrigger(event);
+    if (activeTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handlers = {
+    pointerover: handlePointerOpen,
+    pointerdown: handlePointer,
+    pointercancel: handlePointer,
+    click: handleTouchClick,
+    pointerout: handleLeave,
+    focusin: handleFocusIn,
+    focusout: handleLeave,
+    keydown: handleKeyDown,
+    contextmenu: handleContextMenu,
+  };
+  const roots = new Map();
+  const handledEvents = new WeakSet();
+  const handleEvent = (event) =&gt; {
+    if (handledEvents.has(event)) return;
+    handledEvents.add(event);
+    handlers[event.type](event);
+  };
+  // Pinned Plot versions center plain text on dots, even when it covers
+  // the whole mark. Match by position because Plot sorts dots by radius.
+  const placePointLabels = (group) =&gt; {
+    const dots = group.previousElementSibling;
+    if (
+      !dots?.matches(&#x27;g[aria-label=&quot;dot&quot;]&#x27;) ||
+      group.getAttribute(&quot;transform&quot;) !== dots.getAttribute(&quot;transform&quot;) ||
+      getComputedStyle(group).textAnchor !== &quot;middle&quot;
+    ) return;
+
+    const radii = new Map();
+    for (const dot of dots.querySelectorAll(&quot;circle&quot;)) {
+      const center = `translate(${dot.getAttribute(&quot;cx&quot;)},${dot.getAttribute(&quot;cy&quot;)})`;
+      radii.set(center, Math.max(radii.get(center) ?? 0, dot.r.baseVal.value));
+    }
+    // Plot uses 0.32em for a single, vertically centered line. Keep other
+    // alignments and labels that fit, and measure all labels before moving any.
+    const offsets = [];
+    for (const label of group.querySelectorAll(&#x27;text[y=&quot;0.32em&quot;]:not([dy])&#x27;)) {
+      const r = radii.get(label.getAttribute(&quot;transform&quot;));
+      if (!r) continue;
+      const box = label.getBBox();
+      if (!box.width || Math.hypot(box.width, box.height) &lt;= 2 * r) continue;
+      const clearance = r + 3;
+      const y = label.transform.baseVal.getItem(0).matrix.f;
+      const top = y &gt;= clearance + box.height
+        ? -clearance - box.height
+        : clearance;
+      offsets.push([label, top - box.y]);
+    }
+    for (const [label, offset] of offsets) {
+      label.setAttribute(&quot;dy&quot;, offset);
+      label.classList.add(&quot;viz-point-label&quot;);
+    }
+  };
+  const discover = (element) =&gt; {
+    if (element.shadowRoot) listen(element.shadowRoot);
+    if (element.hasAttribute(&quot;data-plot-auto-ink&quot;)) placePointLabels(element);
+    // A guide alone identifies the selected value on a single trend line.
+    if (element.matches(&#x27;g[aria-label=&quot;line&quot;] &gt; path:only-child&#x27;)) {
+      const plot = element.parentElement.parentElement;
+      if (
+        plot?.querySelector(&#x27;:scope &gt; g[aria-label=&quot;dot&quot;]&#x27;) &amp;&amp;
+        plot.querySelectorAll(&#x27;:scope &gt; g:is([aria-label=&quot;line&quot;], [aria-label=&quot;area&quot;])&#x27;)
+          .length === 1
+      ) plot.classList.add(&quot;viz-scatter-trend&quot;);
+    }
+    if (element.matches(&#x27;.viz-scatter-trend &gt; g &gt; line[data-plot-highlight=&quot;guide&quot;]&#x27;)) {
+      // Paint the guide behind the dots so it doesn&#x27;t bisect them.
+      const group = element.parentElement;
+      const dots = group.parentElement.querySelector(&#x27;:scope &gt; g[aria-label=&quot;dot&quot;]&#x27;);
+      if (dots?.compareDocumentPosition(group) &amp; Node.DOCUMENT_POSITION_FOLLOWING) {
+        dots.before(group);
+      }
+    }
+    if (!positioningReady &amp;&amp; element.hasAttribute(&quot;data-tooltip&quot;)) {
+      // Start loading before the first hover. openTooltip retries on failure.
+      void getPositioning().catch(() =&gt; {});
+    }
+  };
+  const discoverRoots = (node) =&gt; {
+    if (node.nodeType === Node.ELEMENT_NODE) discover(node);
+    for (const element of node.querySelectorAll(&quot;*&quot;)) discover(element);
+  };
+  const listen = (root) =&gt; {
+    if (roots.has(root)) return;
+    for (const type of Object.keys(handlers)) root.addEventListener(type, handleEvent);
+    const observer = new window.MutationObserver((records) =&gt; {
+      for (const { type, target, addedNodes } of records) {
+        // A filter can change a metric while its Info button keeps focus.
+        if (type === &quot;attributes&quot; &amp;&amp; target === activeTrigger) {
+          const content = getContent(activeTrigger);
+          if (content) getTooltip().textContent = content;
+          else closeTooltip();
+        }
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) discoverRoots(node);
+        }
+      }
+      for (const [root, cleanup] of roots) {
+        if (root.host &amp;&amp; !root.host.isConnected) {
+          cleanup();
+          roots.delete(root);
+        }
+      }
+      if (activeTrigger &amp;&amp; !activeTrigger.isConnected) closeTooltip();
+    });
+    observer.observe(root, { childList: true, subtree: true, attributeFilter: [&quot;data-tooltip&quot;] });
+    roots.set(root, () =&gt; {
+      observer.disconnect();
+      for (const type of Object.keys(handlers)) root.removeEventListener(type, handleEvent);
+    });
+    discoverRoots(root);
+  };
+  const destroy = () =&gt; {
+    closeTooltip();
+    lastPointerWasTouch = false;
+    for (const cleanup of roots.values()) cleanup();
+    roots.clear();
+    tooltip = null;
+  };
+
+  // Events between children of one shadow root never reach the document.
+  listen(document);
+  // Back/forward cache restores this same document with its current listeners.
+  window.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
+    if (!event.persisted) destroy();
+  });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-tabs&quot;&gt;
+(() =&gt; {
+  const selector = &#x27;.nav[role=&quot;tablist&quot;] [role=&quot;tab&quot;]&#x27;;
+  const disabled = &#x27;:disabled,[aria-disabled=&quot;true&quot;]&#x27;;
+  const selectTab = (selected) =&gt; {
+    const panelId = selected.getAttribute(&quot;aria-controls&quot;);
+    for (const tab of selected.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;)) {
+      const active = tab === selected;
+      tab.classList.toggle(&quot;active&quot;, active);
+      tab.setAttribute(&quot;aria-selected&quot;, String(active));
+      const id = tab.getAttribute(&quot;aria-controls&quot;);
+      const panel = id &amp;&amp; document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden &amp;&amp; selected.id) {
+          panel.setAttribute(&quot;aria-labelledby&quot;, selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) =&gt; {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === &quot;click&quot;) {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;),
+    ).filter((candidate) =&gt; !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === &quot;ArrowRight&quot; || event.key === &quot;ArrowDown&quot;) {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === &quot;ArrowLeft&quot; || event.key === &quot;ArrowUp&quot;) {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === &quot;Home&quot;) {
+      next = 0;
+    } else if (event.key === &quot;End&quot;) {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll(&#x27;.nav[role=&quot;tablist&quot;]&#x27;)) {
+    const selected =
+      list.querySelector(&#x27;[role=&quot;tab&quot;][aria-selected=&quot;true&quot;]&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;].active&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;]&#x27;);
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener(&quot;click&quot;, interact);
+  document.addEventListener(&quot;keydown&quot;, interact);
+  window.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
+    if (event.persisted) return;
+    document.removeEventListener(&quot;click&quot;, interact);
+    document.removeEventListener(&quot;keydown&quot;, interact);
+  });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-carousel&quot;&gt;
+  (() =&gt; {
+    for (const root of document.querySelectorAll(&quot;.viz-carousel&quot;)) {
+      const panels = Array.from(
+        root.querySelectorAll(&quot;:scope &gt; [data-variant]&quot;),
+      );
+      if (panels.length === 0) {
+        continue;
+      }
+      root.setAttribute(&quot;role&quot;, &quot;group&quot;);
+      panels.forEach((panel, index) =&gt; {
+        panel.hidden = index !== 0;
+        panel.setAttribute(&quot;role&quot;, &quot;group&quot;);
+        if (!panel.hasAttribute(&quot;aria-label&quot;)) {
+          panel.setAttribute(&quot;aria-label&quot;, panel.dataset.variant);
+        }
+      });
+      root.dataset.activeVariant = panels[0].dataset.variant;
+      if (panels.length === 1) {
+        continue;
+      }
+
+      const controls = document.createElement(&quot;div&quot;);
+      controls.className = &quot;viz-carousel-controls&quot;;
+      // Portable copy of the settings dropdown&#x27;s legacy glyph; no 14px icon-package preset matches it.
+      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
+      controls.innerHTML = `
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-previous cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-left&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;details class=&quot;viz-carousel-picker&quot;&gt;
+        &lt;summary class=&quot;cursor-interaction&quot;&gt;
+          &lt;span class=&quot;viz-carousel-count tabular-nums&quot;&gt;&lt;/span&gt;
+          &lt;span class=&quot;viz-carousel-name&quot;&gt;&lt;/span&gt;
+          &lt;svg class=&quot;viz-carousel-caret&quot; width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 20 21&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+            &lt;path d=&quot;M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z&quot; fill=&quot;currentColor&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;0.6&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/summary&gt;
+        &lt;div class=&quot;viz-carousel-options&quot;&gt;&lt;/div&gt;
+      &lt;/details&gt;
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-next cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;`;
+      const previous = controls.querySelector(&quot;.viz-carousel-previous&quot;);
+      const next = controls.querySelector(&quot;.viz-carousel-next&quot;);
+      const picker = controls.querySelector(&quot;.viz-carousel-picker&quot;);
+      const summary = picker.querySelector(&quot;summary&quot;);
+      const count = controls.querySelector(&quot;.viz-carousel-count&quot;);
+      const name = controls.querySelector(&quot;.viz-carousel-name&quot;);
+      const options = controls.querySelector(&quot;.viz-carousel-options&quot;);
+      const status = document.createElement(&quot;span&quot;);
+      status.className = &quot;sr-only&quot;;
+      status.setAttribute(&quot;role&quot;, &quot;status&quot;);
+      status.setAttribute(&quot;aria-live&quot;, &quot;polite&quot;);
+      status.setAttribute(&quot;aria-atomic&quot;, &quot;true&quot;);
+      previous.setAttribute(
+        &quot;aria-label&quot;,
+        root.dataset.previousLabel ?? &quot;Previous variant&quot;,
+      );
+      next.setAttribute(&quot;aria-label&quot;, root.dataset.nextLabel ?? &quot;Next variant&quot;);
+
+      let active = 0;
+      let mousePointerId = null;
+      let summaryPointerHandled = false;
+      summary.addEventListener(&quot;pointerdown&quot;, (event) =&gt; {
+        summaryPointerHandled =
+          event.pointerType === &quot;mouse&quot; &amp;&amp; event.button === 0 &amp;&amp; !event.ctrlKey;
+        if (!summaryPointerHandled) {
+          return;
+        }
+        event.preventDefault();
+        summary.focus({ preventScroll: true });
+        picker.open = !picker.open;
+        mousePointerId = picker.open ? event.pointerId : null;
+      });
+      summary.addEventListener(&quot;click&quot;, (event) =&gt; {
+        if (summaryPointerHandled &amp;&amp; event.detail &gt; 0) {
+          event.preventDefault();
+        }
+      });
+      const choices = panels.map((panel, index) =&gt; {
+        const choice = document.createElement(&quot;button&quot;);
+        choice.type = &quot;button&quot;;
+        choice.className = &quot;cursor-interaction&quot;;
+        choice.textContent = panel.dataset.variant;
+        choice.addEventListener(&quot;click&quot;, () =&gt; {
+          select(index);
+          summary.focus();
+        });
+        choice.addEventListener(&quot;pointerup&quot;, (event) =&gt; {
+          if (
+            picker.open &amp;&amp;
+            event.pointerType === &quot;mouse&quot; &amp;&amp;
+            event.button === 0 &amp;&amp;
+            event.pointerId === mousePointerId
+          ) {
+            choice.click();
+          }
+        });
+        options.appendChild(choice);
+        return choice;
+      });
+      const select = (index) =&gt; {
+        const changed = active !== index;
+        active = index;
+        panels.forEach((panel, position) =&gt; {
+          panel.hidden = position !== active;
+          choices[position].setAttribute(
+            &quot;aria-current&quot;,
+            String(position === active),
+          );
+        });
+        root.dataset.activeVariant = panels[active].dataset.variant;
+        count.textContent = `${active + 1} / ${panels.length}`;
+        name.textContent = panels[active].dataset.variant;
+        picker.open = false;
+        mousePointerId = null;
+        if (changed) {
+          status.textContent = `${count.textContent}: ${name.textContent}`;
+        }
+      };
+      previous.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + panels.length - 1) % panels.length),
+      );
+      next.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + 1) % panels.length),
+      );
+      picker.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+        if (event.key === &quot;Escape&quot; &amp;&amp; picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          mousePointerId = null;
+          summary.focus();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const index = choices.indexOf(document.activeElement);
+        let nextIndex;
+        if (event.key === &quot;ArrowDown&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + 1) % choices.length;
+        } else if (event.key === &quot;ArrowUp&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + choices.length - 1) % choices.length;
+        } else if (picker.open &amp;&amp; event.key === &quot;Home&quot;) {
+          nextIndex = 0;
+        } else if (picker.open &amp;&amp; event.key === &quot;End&quot;) {
+          nextIndex = choices.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        picker.open = true;
+        choices[nextIndex].focus();
+      });
+      picker.addEventListener(&quot;focusout&quot;, (event) =&gt; {
+        if (!picker.contains(event.relatedTarget)) {
+          picker.open = false;
+          mousePointerId = null;
+        }
+      });
+      const dismiss = (event) =&gt; {
+        if (!summary.contains(event.target)) {
+          mousePointerId = null;
+        }
+        if (!picker.contains(event.target)) {
+          picker.open = false;
+        }
+      };
+      const endPointerSelection = () =&gt; {
+        mousePointerId = null;
+      };
+      const sizePicker = () =&gt; {
+        root.style.setProperty(
+          &quot;--viz-carousel-picker-height&quot;,
+          `${picker.open ? options.offsetHeight : 0}px`,
+        );
+      };
+      picker.addEventListener(&quot;toggle&quot;, sizePicker);
+      window.addEventListener(&quot;resize&quot;, sizePicker);
+      document.addEventListener(&quot;pointerdown&quot;, dismiss);
+      document.addEventListener(&quot;pointerup&quot;, endPointerSelection);
+      document.addEventListener(&quot;pointercancel&quot;, endPointerSelection);
+      window.addEventListener(&quot;blur&quot;, endPointerSelection);
+      window.addEventListener(&quot;pagehide&quot;, (event) =&gt; {
+        if (event.persisted) return;
+        document.removeEventListener(&quot;pointerdown&quot;, dismiss);
+        document.removeEventListener(&quot;pointerup&quot;, endPointerSelection);
+        document.removeEventListener(&quot;pointercancel&quot;, endPointerSelection);
+        window.removeEventListener(&quot;blur&quot;, endPointerSelection);
+        window.removeEventListener(&quot;resize&quot;, sizePicker);
+      });
+      root.append(controls, status);
+      select(0);
+    }
+  })();
+&lt;/script&gt;
+
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+
+<script>(() => {
+  const frame = document.getElementById("codex-visualization");
+  if (!(frame instanceof HTMLIFrameElement)) {
+    return;
+  }
+  const isShare = document.documentElement.classList.contains(
+    "visualization-share-root",
+  );
+  let viewportHeight = globalThis.innerHeight;
+  let sizeFingerprint = null;
+  let sizeWriteTimeout;
+  let lastSize = null;
+  let pendingSize = null;
+  const storageKey = `codex:visualization-widget-state-v2:${JSON.stringify([
+    globalThis.location.pathname,
+    globalThis.location.search,
+  ])}`;
+  const sizeStorageKey = `${storageKey}:share-size-v1`;
+  const parseState = (serializedState) => {
+    if (
+      typeof serializedState !== "string" ||
+      new TextEncoder().encode(serializedState).length > 16 * 1024
+    ) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    /** @type {unknown} */
+    const state = JSON.parse(serializedState);
+    if (
+      state == null ||
+      typeof state !== "object" ||
+      Array.isArray(state) ||
+      ("imageIds" in state &&
+        (!Array.isArray(state.imageIds) || state.imageIds.length > 0))
+    ) {
+      throw new TypeError("Widget state must be a JSON object");
+    }
+    const storedState = { modelContent: null, privateContent: null, ...state };
+    const canonicalState = JSON.stringify(
+      storedState,
+      (_key, /** @type {unknown} */ value) => {
+        if (typeof value === "number" && !Number.isFinite(value)) {
+          throw new TypeError("Widget state must contain finite numbers");
+        }
+        return value;
+      },
+    );
+    if (new TextEncoder().encode(canonicalState).length > 16 * 1024) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    return storedState;
+  };
+  let storage = null;
+  let state = null;
+  try {
+    const localStorage = globalThis.localStorage;
+    const probeKey = `${storageKey}:probe`;
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    storage = localStorage;
+    const savedState = storage.getItem(storageKey);
+    if (savedState != null) {
+      try {
+        state = parseState(savedState);
+      } catch {
+        // Invalid saved state does not disable future writes.
+      }
+    }
+  } catch {
+    storage = null;
+  }
+  const persistSize = () => {
+    globalThis.clearTimeout(sizeWriteTimeout);
+    if (pendingSize == null) {
+      return;
+    }
+    try {
+      storage?.setItem(sizeStorageKey, pendingSize);
+    } catch {
+      // A denied or full cache must not affect the visualization.
+    }
+    pendingSize = null;
+  };
+  if (isShare) {
+    globalThis.addEventListener("pagehide", persistSize);
+  }
+  // The frame bootstrap removes this capability before running the fragment.
+  // A navigated frame or an ordinary message cannot authorize clipboard access.
+  const copyCapability = frame.hasAttribute("data-dashboard-copy")
+    ? globalThis.crypto?.randomUUID?.()
+    : undefined;
+  if (copyCapability) {
+    globalThis.addEventListener("message", async (event) => {
+      if (
+        event.source !== frame.contentWindow ||
+        event.origin !== "null" ||
+        event.data?.type !== "dashboard-copy-image" ||
+        event.data.capability !== copyCapability ||
+        event.ports.length !== 1
+      )
+        return;
+      const [reply] = event.ports;
+      const active = () =>
+        document.hasFocus() &&
+        document.activeElement === frame &&
+        globalThis.navigator.userActivation?.isActive;
+      let timeout;
+      let copied = false;
+      try {
+        if (!active()) throw new Error("Copy requires a click");
+        // Give write() the promise during the gesture. Bound the bytes just
+        // like the Page host. The browser decodes and sanitizes image/png.
+        const png = new Promise((resolve, reject) => {
+          timeout = globalThis.setTimeout(
+            () => reject(new Error("Copy expired")),
+            5000,
+          );
+          reply.onmessage = ({ data }) => {
+            if (
+              active() &&
+              data instanceof Blob &&
+              data.type === "image/png" &&
+              data.size > 0 &&
+              data.size <= 16 * 1024 * 1024
+            )
+              resolve(data);
+            else reject(new Error("Image unavailable"));
+          };
+        });
+        // Denied writes may never read the promise.
+        void png.catch(() => {});
+        await navigator.clipboard.write([
+          new ClipboardItem({ "image/png": png }),
+        ]);
+        copied = true;
+      } catch {
+        return;
+      } finally {
+        globalThis.clearTimeout(timeout);
+        reply.postMessage(copied);
+        reply.close();
+      }
+      // The guest supplies the picture. Report the write in trusted host UI.
+      const status = document.createElement("div");
+      status.setAttribute("role", "status");
+      status.style.cssText =
+        "position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:12px;background:CanvasText;color:Canvas;font:14px system-ui";
+      document.body.append(status);
+      status.textContent = "Chart image copied";
+      globalThis.setTimeout(() => status.remove(), 2400);
+    });
+  }
+  const initialGlobals = {
+    copyCapability,
+    widgetState: state,
+    statePersistence: storage == null ? "none" : "local",
+  };
+
+  const channel = new MessageChannel();
+  channel.port1.addEventListener("message", (event) => {
+    const data = event.data;
+    if (typeof data !== "object" || data == null) {
+      return;
+    }
+    if (data.type === "widget-state-write") {
+      if (!Number.isSafeInteger(data.id) || data.id <= 0) {
+        return;
+      }
+      let ok = false;
+      try {
+        if (storage != null) {
+          const state = parseState(data.state);
+          storage.setItem(storageKey, JSON.stringify(state));
+          ok = true;
+        }
+      } catch {
+        // Storage denial, quota limits, and invalid state return a failed receipt.
+      }
+      channel.port1.postMessage({
+        type: "widget-state-result",
+        id: data.id,
+        ok,
+      });
+      return;
+    }
+    if (data.type === "height") {
+      const height = data.height;
+      if (
+        typeof height !== "number" ||
+        !Number.isFinite(height) ||
+        height < 0
+      ) {
+        return;
+      }
+      if (height <= 10_000) {
+        const width = isShare && storage != null ? frame.clientWidth : null;
+        frame.style.height = Math.ceil(height) + "px";
+        if (isShare && storage != null) {
+          const size = JSON.stringify({
+            fingerprint: sizeFingerprint,
+            width,
+            viewportHeight: globalThis.innerHeight,
+            dark: globalThis.matchMedia("(prefers-color-scheme: dark)").matches,
+            scale: globalThis.devicePixelRatio,
+            height: Math.ceil(height),
+          });
+          if (size !== lastSize) {
+            lastSize = size;
+            pendingSize = size;
+            globalThis.clearTimeout(sizeWriteTimeout);
+            sizeWriteTimeout = globalThis.setTimeout(persistSize, 100);
+          }
+        }
+      }
+      if (isShare) {
+        // Keep unusually tall content accessible without accepting an unbounded height.
+        if (height > 10_000 && Number.parseFloat(frame.style.height) === 0) {
+          frame.style.removeProperty("height");
+        }
+        frame.scrolling = height > 10_000 ? "auto" : "no";
+        document.documentElement.classList.add("visualization-share-ready");
+      }
+      return;
+    }
+    if (data.type === "scroll-to") {
+      const top = data.top;
+      if (
+        typeof top === "number" &&
+        Number.isFinite(top) &&
+        top >= 0 &&
+        globalThis.navigator.userActivation?.isActive === true
+      ) {
+        globalThis.scrollTo({
+          top: Math.ceil(
+            globalThis.scrollY + frame.getBoundingClientRect().top + top,
+          ),
+        });
+      }
+      return;
+    }
+    if (data.type === "open-external") {
+      const rawHref = data.href;
+      if (typeof rawHref !== "string") {
+        return;
+      }
+      let href;
+      try {
+        const url = new URL(rawHref, document.baseURI);
+        if (url.protocol !== "https:") {
+          return;
+        }
+        href = url.href;
+      } catch {
+        return;
+      }
+      if (globalThis.navigator.userActivation?.isActive === true) {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      return;
+    }
+    if (data.type === "follow-up") {
+      const prompt = data.prompt;
+      if (
+        typeof prompt !== "string" ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      const title = data.title;
+      globalThis.prompt(typeof title === "string" ? title : prompt, prompt);
+    }
+  });
+  channel.port1.start();
+  const srcdoc = frame.dataset.srcdoc;
+  if (srcdoc == null) {
+    return;
+  }
+  globalThis.addEventListener("resize", () => {
+    const height = Number.parseFloat(frame.style.height);
+    if (!isShare && (!Number.isFinite(height) || height <= viewportHeight)) {
+      frame.style.removeProperty("height");
+    }
+    viewportHeight = globalThis.innerHeight;
+    channel.port1.postMessage({ type: "measure" });
+  });
+  frame.addEventListener(
+    "load",
+    () => {
+      frame.contentWindow?.postMessage(
+        { type: "codex-visualization-initialize" },
+        "*",
+        [channel.port2],
+      );
+    },
+    { once: true },
+  );
+  // Match the trusted bootstrap element, not the same text in an authored title.
+  const frameHtml = srcdoc.replace(
+    '<script type="application/json" id="codex-visualization-widget-state">__CODEX_VISUALIZATION_WIDGET_STATE__<\/script>',
+    () =>
+      '<script type="application/json" id="codex-visualization-widget-state">' +
+      JSON.stringify(initialGlobals).replaceAll("<", "\\u003c") +
+      "<\/script>",
+  );
+  if (isShare && storage != null) {
+    // Fingerprint the rendered document, including restored widget state, without
+    // storing its content. This is a layout cache, not a security identity.
+    let hash = 5381;
+    for (let index = 0; index < frameHtml.length; index += 1) {
+      hash = (hash * 33 + frameHtml.charCodeAt(index)) % 4_294_967_296;
+    }
+    sizeFingerprint = hash.toString(36);
+    try {
+      const size = JSON.parse(storage.getItem(sizeStorageKey) ?? "null");
+      if (
+        size?.fingerprint === sizeFingerprint &&
+        size.width === frame.clientWidth &&
+        size.viewportHeight === globalThis.innerHeight &&
+        size.dark ===
+          globalThis.matchMedia("(prefers-color-scheme: dark)").matches &&
+        size.scale === globalThis.devicePixelRatio &&
+        typeof size.height === "number" &&
+        Number.isFinite(size.height) &&
+        size.height >= 0 &&
+        size.height <= 10_000
+      ) {
+        frame.style.height = size.height + "px";
+      }
+    } catch {
+      // Ignore missing or invalid cache entries and measure the live frame.
+    }
+  }
+  frame.srcdoc = frameHtml;
+  delete frame.dataset.srcdoc;
+})();
+</script>
+<figcaption>图 02　只比较成功拉近两格后的站位，忽略闪避、位移抗性与守护。可以切换三个目标，比较下一次出手还剩什么选择。</figcaption>
+</figure>
+<div class="printonly print-row"><b>图 02　成功拉近两格后的敌人站位，从前到后排列</b><br>酒杯 3 → 1　酒杯　盾兵　剑兵　弩手　　只能用匕首<br>酒杯 4 → 2　盾兵　酒杯　剑兵　弩手　　仍可用酒杯<br>弩手 4 → 2　盾兵　弩手　剑兵　酒杯　　只能用刺刀</div>
+<p><strong>从 4 号位拉到 2 号位，酒杯骷髅仍可能泼酒，弩手却只能用刺刀并后退。</strong>从 3 号位把酒杯骷髅拉到最前方，才能封住酒杯。与此同时，原先的剑兵被挤到 3 号位，它仍能挥剑。一次位移改变了很多位置，未必同时消除了多份威胁。</p>
+<h4>尸体把击杀和推进拆成两个结果</h4>
+<p>若击杀一名敌人就让后排自动前移，连续砍倒前排便同时获得减员、接近后排和封锁远程技能的收益。先打谁很快会有固定答案。制作人 Tyler Sigman 在 GDC 复盘中把尸体列为解决这种优势策略的重要改动，也记录了玩家对此的激烈反对。</p>
+<p>多数普通敌人死亡后会暂时占位。远程、主动拉拽、清尸重新有了需求，暴击致死或流血、腐蚀跳伤致死还能免留尸体。若队伍缺少这些手段，玩家的体验却可能变成多砍几次灰色血条。评估这一改动时，要同时看新增的战术选择和纯粹消耗的回合。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bone_Courtier">酒杯骷髅 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bone_Arbalist">骷髅弩手 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bone_Soldier">剑兵 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Corpse_%28Darkest_Dungeon%29">尸体 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://media.gdcvault.com/gdc2016/Presentations/Sigman_Tyler_Darkest_Dungeon_a.pdf">Sigman · GDC 设计复盘 ↗</a></div></section>
+<section id="first2"><div class="eyebrow">Ⅰ　/　02　 行动与先手</div><h3>先手的价值，取决于抢在谁前面</h3>
+<p>普通单位每轮通常行动一次。面对四个各有 10 点生命的敌人，群攻每人 4 点，合计 16 点，四名敌人都能行动。单体打 10 点，伤害总量较低，却可以让一名尚未行动的敌人永远失去出手机会。</p>
+<table><caption>示例 · 假设每次敌方行动带来 6 点等效损耗</caption><thead><tr><th scope="col">首轮处理</th><th scope="col">有效敌方行动</th><th scope="col">本轮预期损耗</th></tr></thead><tbody><tr><th scope="row">不加干预</th><td data-name="有效敌方行动">4 次</td><td data-name="本轮预期损耗">24 点</td></tr><tr><th scope="row">提前击杀一名</th><td data-name="有效敌方行动">3 次</td><td data-name="本轮预期损耗">18 点</td></tr><tr><th scope="row">击杀一名并眩晕一名</th><td data-name="有效敌方行动">2 次</td><td data-name="本轮预期损耗">12 点</td></tr><tr><th scope="row">击杀一名并眩晕两名</th><td data-name="有效敌方行动">1 次</td><td data-name="本轮预期损耗">6 点</td></tr></tbody></table>
+<p>双晕成功时，己方用一次行动换掉敌方两次行动。但如果一名敌人已经行动，阻断的就是它下一次出手。若目标原本就会被队友抢先击杀，花在它身上的控制也可能完全浪费。</p>
+<h4>从「能晕住」推到「能挡住第一杯酒」</h4>
+<p>一代普通轮次按速度加 1～8 的随机整数排序，英雄与敌人同值时英雄优先。基础瘟疫医生速度 7，学徒酒杯骷髅速度 8。双方各有八种掷骰结果，其中 28 组医生先行动。再算命中、眩晕抗性，最终可靠性会继续降低。</p>
+<figure class="lab" id="speedlab">
+<div class="labname">推演 01　 /　 一代 · 先手</div><h4>调整医生速度，观察首轮拦截率</h4>
+<p>对手速度固定为 8，闪避 12.5，眩晕抗性 10%。仅考察医生单独阻止首次泼酒。</p>
+<label for="speed">医生的速度 <output for="speed" id="spval">7</output></label>
+<input id="speed" type="range" min="1" max="15" value="7" step="1">
+<div class="actions"><button type="button" data-speed="5">速度 5</button><button type="button" data-speed="7" aria-pressed="true">基础 7</button><button type="button" data-speed="9">加速至 9</button><button type="button" data-speed="15">速度 15</button></div>
+<div class="line"><span>抢先出手</span><div class="bar"><i id="sbar1"></i></div><b id="snum1">43.75%</b></div>
+<div class="line"><span>抢先且命中</span><div class="bar"><i id="sbar2"></i></div><b id="snum2">38.28%</b></div>
+<div class="line"><span>抢先且晕住</span><div class="bar"><i id="sbar3" class="loss"></i></div><b id="snum3">34.45%</b></div>
+<div class="result" id="sresult" aria-live="polite">速度 7 时有 28 / 64 种组合抢先，最终成功率约 34.45%。</div>
+<figcaption>技能命中按 95 − 12.5 + 隐藏修正 5 = 87.5% 估算。命中后眩晕率按 100% − 10% = 90% 算。假定无突袭、其他干预或额外修正，三个概率顺序相乘。</figcaption>
+</figure>
+<p>速度从 7 加到 9，拦截率从 34.45% 升至 52.91%。若已经轮到医生、骷髅尚未行动，就无须再乘一次先手概率，此时单次晕住的机会约为 78.75%。<strong>出发前配装与出手时选招，面对的是两个不同的概率问题。</strong></p>
+<p>速度和眩晕曾强到挤压其他属性。解除眩晕后目标会临时多出 50 个百分点的眩晕抗性，连续眩晕还会叠加。医生的后排双晕每场有三次使用上限。制作组在 2018 年平衡说明中直接讨论了这类连续剥夺行动的玩法。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Combat_Mechanics_%28Darkest_Dungeon%29">速度与命中 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bone_Courtier">酒杯骷髅 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon%29">瘟疫医生 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Stun_%28Darkest_Dungeon%29">眩晕 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/19_June_2018_patch">2018 平衡说明 ↗</a></div></section>
+<section id="first3"><div class="eyebrow">Ⅰ　/　03　 输出与状态</div><h3>一份伤害，什么时候才算兑现</h3>
+<table><caption>不同技能把收益放在不同时间</caption><thead><tr><th scope="col">手段</th><th scope="col">何时产生主要收益</th><th scope="col">最容易误判的地方</th></tr></thead><tbody><tr><th scope="row">直接伤害</th><td data-name="何时产生主要收益">现在跨过击杀线</td><td data-name="最容易误判的地方">对 9 血敌人打 8 与打 9，差一次敌方行动</td></tr><tr><th scope="row">流血、腐蚀</th><td data-name="何时产生主要收益">目标行动开始时结算，绕过常规防御</td><td data-name="最容易误判的地方">效果先受抗性影响，慢慢致死仍可能放出好几招</td></tr><tr><th scope="row">标记</th><td data-name="何时产生主要收益">后续攻击获得额外效果</td><td data-name="最容易误判的地方">队友太慢、打不到或目标太快死亡</td></tr><tr><th scope="row">反击</th><td data-name="何时产生主要收益">敌人攻击反击者时产生额外输出</td><td data-name="最容易误判的地方">敌方目标选择和攻击频率决定回报</td></tr><tr><th scope="row">守护</th><td data-name="何时产生主要收益">把危险转到可承受的人身上</td><td data-name="最容易误判的地方">保护者也要付出行动和承伤成本</td></tr></tbody></table>
+<p>假设已经附着的腐蚀下次跳 4 点。普通敌人剩 4 血，会在行动前死亡，可以把攻击给别人。剩 5 血时它却能带着 1 点生命正常行动。若两者都被画成同样短的红条，玩家很容易多交一次技能。因此行动前结算的状态，值得让玩家读到精确数值。</p>
+<h4>标记的回本点</h4>
+<p>把一次直击设为 8 点，标记本身不伤血，后续命中每次 16 点，忽略溢出和标记到期。在前三次行动内，连续直击累计为 8、16、24，先标记累计为 0、16、32。第二次刚追平，第三次才赚到额外伤害。若第一刀能直接杀敌，提前阻断攻击更划算。</p>
+<p>实际游戏中，标记可以附带降低防御、减少闪避或拉拽。这些效果让铺垫当下就有用。与此同时，暴击能缓解压力、触发职业增益，致死时还能消除占位。技能的价值需要把行动、受伤风险、精神与阵型一起算进去。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bleed_%28Darkest_Dungeon%29">持续伤害 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Mark">标记 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Critical_Hit_%28Darkest_Dungeon%29">暴击 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bounty_Hunter_%28Darkest_Dungeon%29">赏金猎人 ↗</a></div></section>
+
+<section id="first4"><div class="eyebrow">Ⅰ　/　04　 压力与死门</div><h3>生命决定还能不能活，压力决定还能不能配合</h3>
+<p>英雄在探险结束后恢复生命。压力却可能带回城镇，占用减压设施、金钱和下次出征的名额。前排掉了 10 点生命，后排吃了 15 点压力，两笔损失的影响会延续到不同的时间。</p>
+<div class="versus"><div><h4>100 压力 · 精神判定</h4><p>普通英雄基础约 75% 陷入折磨、25% 获得美德，等级差和饰品等会改变结果。折磨可能使英雄自行移动、拒绝治疗、跳过回合或给队友增加压力。美德可能带来强化与鼓舞。</p></div><div><h4>200 压力 · 心脏病</h4><p>遭受折磨的英雄可能被直接推入死门，已在死门时会死亡。美德状态具有例外处理，达到上限会失去美德、压力清零。少数特殊英雄另有规则。</p></div></div>
+<p>两位主创回顾过一个刻意的取舍。压力条和单次压力变化必须读得清，折磨后的所有行为却不会提前列成完整清单。玩家能预估自己离崩溃还有多远，但很难事先安排好崩溃后的每一步。</p>
+<aside class="note"><b>一次连锁崩溃</b>十字军挨暴击进入死门，队友压力上升。修女判定失败，恰好放弃那次救援。十字军再次受击死亡，全队承受新的压力，留下的三人还要重新安排谁能站到前排。一次随机攻击的余波可以持续好几个回合。</aside>
+<h4>死门给一次补救机会，但不保证轮得到你</h4>
+<p>普通伤害将英雄打到 0 点生命时，通常先进入死门。此后受伤再判定死亡。多数英雄基础死亡抗性为 67%。若抗性不变、判定独立，连续扛过 n 次的概率为 0.67 的 n 次方。</p>
+<table><caption>死门内未获治疗的条件概率模型</caption><thead><tr><th scope="col">判定次数</th><th scope="col">仍存活</th><th scope="col">累计死亡</th></tr></thead><tbody><tr><th scope="row">1</th><td data-name="仍存活">67.00%</td><td data-name="累计死亡">33.00%</td></tr><tr><th scope="row">2</th><td data-name="仍存活">44.89%</td><td data-name="累计死亡">55.11%</td></tr><tr><th scope="row">3</th><td data-name="仍存活">30.08%</td><td data-name="累计死亡">69.92%</td></tr><tr><th scope="row">4</th><td data-name="仍存活">20.15%</td><td data-name="累计死亡">79.85%</td></tr><tr><th scope="row">5</th><td data-name="仍存活">13.50%</td><td data-name="累计死亡">86.50%</td></tr></tbody></table>
+<p>从 0 回到 1 会暂时脱离死门，下一次普通伤害可以再次将人打到 0。若仍在流血，自己的回合刚开始就可能再次濒死。若本来已经在死门，持续伤害甚至会抢在自己使用绷带前触发死亡判定。判断治疗价值时，先看下一个伤害事件的来源与时点。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://www.gamedeveloper.com/design/game-design-deep-dive-i-darkest-dungeon-s-i-affliction-system">两位主创谈压力系统 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Stress_%28Darkest_Dungeon%29">压力 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Virtue">美德 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Death%27s_Door_%28Darkest_Dungeon%29">死门 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Health">生命与探险 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bleed_%28Darkest_Dungeon%29">持续伤害 ↗</a></div></section>
+<section id="first5"><div class="eyebrow">Ⅰ　/　05　 配队与遭遇</div><h3>阵容的质量，要在第一招失败后检验</h3>
+<p>基础职业通常有七项战斗技能，一场只能装四项。带上一项乱位后的救急技能，就要放弃另外一项可能更常用的能力。四个英雄共同决定队伍能否打四个位置、能否抗乱位、能否承受控制失手。</p>
+<table><caption>九名英雄的功能与限制</caption><thead><tr><th scope="col">英雄</th><th scope="col">战术长处</th><th scope="col">相应代价</th></tr></thead><tbody><tr><th scope="row">十字军</th><td data-name="战术长处">前排伤害、眩晕、减压与圣矛归位</td><td data-name="相应代价">偏慢，需要预留合适技能</td></tr><tr><th scope="row">强盗</th><td data-name="战术长处">位移、反击、射击后排</td><td data-name="相应代价">主动前进可能干扰队友</td></tr><tr><th scope="row">瘟疫医生</th><td data-name="战术长处">双晕、腐蚀、解除持续伤害</td><td data-name="相应代价">主要控制依赖后排</td></tr><tr><th scope="row">修女</th><td data-name="战术长处">群体与单体恢复稳定，兼顾控制</td><td data-name="相应代价">救援与控制争用同一手</td></tr><tr><th scope="row">神秘学者</th><td data-name="战术长处">拉拽、削弱、高上限治疗</td><td data-name="相应代价">治疗波动大，可能带来流血</td></tr><tr><th scope="row">赏金猎人</th><td data-name="战术长处">标记、位移、追击眩晕目标</td><td data-name="相应代价">队友与目标的先后顺序很重要</td></tr><tr><th scope="row">麻风剑士</th><td data-name="战术长处">近战高伤、自我恢复</td><td data-name="相应代价">命中与有效射程有限</td></tr><tr><th scope="row">小丑</th><td data-name="战术长处">减压、增益、位移、终结爆发</td><td data-name="相应代价">位移和爆发时点需要协调</td></tr><tr><th scope="row">老兵</th><td data-name="战术长处">守护、反击、团队辅助</td><td data-name="相应代价">主动爆发有限</td></tr></tbody></table>
+<h4>三种队伍，各自押注什么</h4>
+<p class="muted">以下队形均从我方 4 号位向 1 号位排列，作为组合推演，不作强度排名。</p>
+<ol><li><strong>修女、瘟疫医生、赏金猎人、十字军。</strong>医生控制后排，赏金处理漏网者，十字军照看前线，修女可在补控与恢复间切换。优势在补救手段多。</li>
+<li><strong>弩手、猎犬大师、神秘学者、赏金猎人。</strong>一次标记可以供多名输出使用。目标越耐打，铺垫越容易回本。低血杂兵多时要允许直接击杀。</li>
+<li><strong>修女、强盗、十字军、老兵。</strong>强盗由 3 突刺到 2，十字军被挤到 3，正好发动圣矛前移到 2。两次进攻后恢复原阵型，还开了反击。若十字军先动，他需要在前排做另一件有用的事。</li></ol>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Getting_Started">一代基础规则 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Heroes_%28Darkest_Dungeon%29">英雄职责 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Highwayman_%28Darkest_Dungeon%29">强盗 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Crusader_%28Darkest_Dungeon%29">十字军 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bounty_Hunter_%28Darkest_Dungeon%29">赏金猎人 ↗</a></div>
+<h4>回到遗迹，按当前信息重算优先级</h4>
+<p>采用第一队。假设修女 20 血、85 压力，医生 18 血、35 压力，赏金 22 血、20 压力，十字军 25 血、40 压力。敌方从前向后是盾兵 15 血、剑兵 10 血、酒杯骷髅 10 血、弩手 15 血。轮到医生，敌方尚未行动。</p>
+<table><caption>同一组敌人，改变一个条件</caption><thead><tr><th scope="col">当前状况</th><th scope="col">优先动作</th><th scope="col">后续判断</th></tr></thead><tbody><tr><th scope="row">修女压力 85</th><td data-name="优先动作">尝试双晕两个后排</td><td data-name="后续判断">一杯完整压力攻击就可能让修女过线</td></tr><tr><th scope="row">酒杯抵抗，赏金先于它行动</th><td data-name="优先动作">尝试把它拉到 1 号位</td><td data-name="后续判断">拉成后看是否还需补刀，拉失败时再找补控</td></tr><tr><th scope="row">两个后排都晕住</th><td data-name="优先动作">抢在目标解晕前追击，或改打剑兵</td><td data-name="后续判断">赏金的眩晕增伤要看状态是否仍在</td></tr><tr><th scope="row">修女压力改为 10</th><td data-name="优先动作">可考虑双后排腐蚀或先杀弩手</td><td data-name="后续判断">压力攻击的即时后果变轻</td></tr><tr><th scope="row">十字军已在死门</th><td data-name="优先动作">按下一次伤害来源安排治疗、解毒或限制攻击</td><td data-name="后续判断">尚未行动的剑兵也会变成首要威胁</td></tr></tbody></table>
+<p>这种变化来自己方状态。即使敌方配置、等级和招式保持不变，好的遭遇也能让玩家改变第一手。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bone_Courtier">酒杯骷髅 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bone_Arbalist">骷髅弩手 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bone_Defender">盾兵 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bone_Soldier">剑兵 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon%29">瘟疫医生 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Bounty_Hunter_%28Darkest_Dungeon%29">赏金猎人 ↗</a></div></section>
+
+<section id="first6"><div class="eyebrow">Ⅰ　/　06　 首领与收尾</div><h3>首领改变了一条你已经习惯的规则</h3>
+<h4>预言家 · 当危险锁定地板</h4>
+<p>首领站在 4 号位，三排长椅占据前方。每轮开始，他预告一至两个即将落石的站位，轮末落石命中这些格子。脆弱英雄可以换出去，其他人也可以守护、削弱首领伤害或提前恢复。但换位会把另一个人送进危险区，也可能让关键技能暂时失效。</p>
+<p>拆掉的长椅在胜利后提供额外战利品，三排总价值可达 7,500 金币。直接打首领能少接几轮落石，绕去拆椅子就要多承担风险。战利品把主动延长一场危险战斗变成了合理选择。</p>
+<h4>猪人王子 · 当弱小的辅助不能随便打</h4>
+<p>威尔伯负责标记，王子跟进高伤攻击。攻击威尔伯可能触发王子的狂怒反击，先杀威尔伯会让后续更加危险。习惯清后排的玩家需要重新判断能否改用解除标记、保护目标与直接压低王子生命来处理。</p>
+<p>我更看好预言家的教学方式。落石的预告本身已经给了玩家干预线索。王子的规则则更依赖亲身吃一次亏。用永久损失换取一次学习时，线索质量会直接影响公平感。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Prophet">预言家 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Swine_Prince">猪人王子 ↗</a></div>
+<h4>最后一个怪为什么迟迟不死</h4>
+<p>普通战斗的理想节奏是开局压高威胁、中段建立行动优势、收尾恢复。若最后只剩难以杀人但耐打的盾兵，玩家可以一边弱化它，一边恢复生命和压力。成功地控制了风险，反而有动机拖长已经分出胜负的时间。</p>
+<p>常规判定会关注剩余敌人数、连续回合里是否使用足够的进攻技能。持续消极拖延会受到全队压力和增援惩罚，部分敌人、首领或特殊场景有例外。结果是低伤害带控制的技能又能被用来绕开判定。这里暴露了两个相冲的目标，玩家想把跨战斗损耗降到最低，系统却需要保留这种损耗。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Stalling">拖延判定 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/19_June_2018_patch">2018 平衡说明 ↗</a></div></section>
+<section id="first7"><div class="eyebrow">Ⅰ　/　07　 探险与撤退</div><h3>把火把、战利品和撤退放在一起算</h3>
+<p>高光提高侦察与突袭优势，通常能降低风险。低光增加压力与遭突袭的危险，也提高战利品和己方暴击机会。若我方成功突袭，敌人首轮后动。若己方被突袭，阵型可能被打乱，第一轮无法正常选择逃跑。花掉一支火把，影响的可能是下一场的整个开局。</p>
+<table><caption>示例 · 同一名英雄从零压力出发，忽略中途恢复</caption><thead><tr><th scope="col">战斗结束</th><th scope="col">每场增加 8 点</th><th scope="col">每场增加 22 点</th></tr></thead><tbody><tr><th scope="row">第一场</th><td data-name="每场增加 8 点">8</td><td data-name="每场增加 22 点">22</td></tr><tr><th scope="row">第二场</th><td data-name="每场增加 8 点">16</td><td data-name="每场增加 22 点">44</td></tr><tr><th scope="row">第三场</th><td data-name="每场增加 8 点">24</td><td data-name="每场增加 22 点">66</td></tr><tr><th scope="row">第四场</th><td data-name="每场增加 8 点">32</td><td data-name="每场增加 22 点">88</td></tr><tr><th scope="row">第五场</th><td data-name="每场增加 8 点">40</td><td data-name="每场增加 22 点">理论累计 110，途中已触发判定</td></tr></tbody></table>
+<p>后一列的 110 仅表示累计输入，实际压力会因判定结果而变。把五场看成一整场，开门前的一次侦察、扎营时的一次减压，往往比残局多打一次暴击更可靠。</p>
+<h4>逃出战斗与放弃任务是两步</h4>
+<p>战斗内撤退可能失败，也会付出行动和压力代价。脱战后放弃尚未完成的普通任务，可以保留已经取得的战利品，但失去任务奖励，并有压力与怪癖方面的后果。特殊任务可能另有牺牲规则。常规任务达标后则可以离开，或继续搜刮。</p>
+<aside class="note"><b>假设带着 8,000 金币再走一间</b>设再搜一间能多拿 2,000，团灭损失全部物资。若风险恰好为 20%，继续的期望物资价值为 0.8 × 10,000 = 8,000，与立即离开持平。再计入主力培养损失，继续就可能不划算。这里忽略任务奖励、撤退压力与其他成本，20% 是示例中的平衡点。</aside>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Light_Meter">光照 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Surprise">突袭 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Retreating">逃离与放弃任务 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Expeditions">探险结算 ↗</a></div></section>
+<section id="first8"><div class="eyebrow">Ⅰ　/　08　 演出与局限</div><h3>为什么玩家会记住一次拒绝治疗</h3>
+<p>选招时，横向阵列把所有人的位置、血条和状态放在同一视野里。招式结算时，镜头强调动作双方，音效、姿态与数字共同放大击中的瞬间。随后回到阵列，玩家马上能看到哪项能力和哪个位置发生了变化。创意总监 Chris Bourassa 在 GDC 演讲里谈到，宽广的俯视构图会削弱他们想保留的压迫感。</p>
+<p>当一个人自行后退或拒绝治疗时，头像标志与角色台词还承担了反馈责任。玩家会记住是谁、在什么状态下做了什么。旁白再把暴击、死门和险胜赋予情绪，机械结果就成了一个能讲给别人听的故事。</p>
+<h4>这套设计的成本</h4>
+<ul><li>高威胁经常集中在后排时，快手加双晕会挤压开局的多样性。</li><li>恢复可重复使用时，残局会变成刷血。规则越隐蔽，熟练玩家与新玩家付出的代价越不同。</li><li>失控、连续暴击、永久死亡叠加时，玩家可能从发现危机到失去角色都没有可用的干预机会。</li><li>长期培养让死亡变得沉重，也会把复盘错误的代价放大成重复数小时的培养。主创在复盘中亦把后期重复劳动列为问题。</li></ul>
+<p><strong>一代最出色的时刻，是玩家已经看见危机，并且还来得及做一次艰难的补救。</strong>二代保留这种紧张感，又重新决定了哪些风险应该事先让玩家看到。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://media.gdcvault.com/gdc2016/Presentations/Bourassa_Chris_a%20torch%20in.pdf">Bourassa · 创意指导 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.gamedeveloper.com/design/game-design-deep-dive-i-darkest-dungeon-s-i-affliction-system">两位主创谈压力系统 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://media.gdcvault.com/gdc2016/Presentations/Sigman_Tyler_Darkest_Dungeon_a.pdf">Sigman · GDC 设计复盘 ↗</a></div></section>
+<header id="second" class="part"><div><span>第 Ⅱ 卷　/　二代</span><h2>谁来承担这次风险</h2><p>把同一个问题交给二代。敌人头上有一层格挡，你有两次进攻机会。轮到主力先出手，是赚到了先手，还是让最值钱的一刀白白撞盾？</p></div><b aria-hidden="true">Ⅱ</b></header>
+<section id="second1"><div class="eyebrow">Ⅱ　/　01　 从地牢到远征</div><h3>从培养一座城，转向修好眼前这支队伍</h3>
+<p>「忏悔」（Confessions）以四名英雄的一次马车远征为主线。十字路口选人和道途，穿越区域、在旅店整理与精通技能，最后直面山巅的章节首领。第一章路程较短，不要求巢穴战利品。第二章起，通常要穿越三个主要区域并取得首领战利品才能进山。</p>
+<p>一代能通过城镇轮换分摊压力。二代这四个人在旅途中相互影响，旅店是集中修整的节点。沿路恢复能缓和掉血，坏关系却可能在下一段路上扭曲你的常用招式。队员死亡还会让原有的射程覆盖、配合顺序和技能投资一起受损。</p>
+<table><caption>在不同阶段，什么东西会留下</caption><thead><tr><th scope="col">层次</th><th scope="col">能做的决定</th><th scope="col">延续到哪里</th></tr></thead><tbody><tr><th scope="row">战斗前</th><td data-name="能做的决定">战斗物品交给谁、选哪些主动技能</td><td data-name="延续到哪里">决定接下来能否及时应对敌人</td></tr><tr><th scope="row">区域内</th><td data-name="能做的决定">选路、进入巢穴、保护车轮与护甲</td><td data-name="延续到哪里">决定接下来遇敌的条件及抵达旅店的状态</td></tr><tr><th scope="row">旅店</th><td data-name="能做的决定">分配精通点、改善亲和度、补给、调整道途</td><td data-name="延续到哪里">影响下一区域的技能与配合</td></tr><tr><th scope="row">远征之间</th><td data-name="能做的决定">用希望蜡烛解锁长期选项，英雄圣地扩充技能</td><td data-name="延续到哪里">下次远征拥有更多选项，部分英雄还有记忆留存</td></tr></tbody></table>
+<p>记忆让成功远征过的英雄有机会保留特质与经历。死亡或在旅店外直接放弃远征可能使记忆丢失。二代依然会让玩家珍惜某个具体的人，但一次失败也更可能要求你从头重建一套配合。</p>
+<aside class="note"><b>评价二代的三个问题</b>我能预见哪次攻击危险吗？在它发生以前，有几种可以执行的干预？干预成功以后，代价会转移到下一手、下一场，还是下一个区域？</aside>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://www.darkestdungeon.com/darkest-dungeon-2/about/">Red Hook · 二代概览 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Confessions">忏悔模式 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Heroes_%28Darkest_Dungeon_II%29">英雄与道途 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Memories_%28Darkest_Dungeon_II%29">记忆保留 ↗</a></div></section>
+
+<section id="second2"><div class="eyebrow">Ⅱ　/　02　 令牌与出手顺序</div><h3>取消常规命中属性以后，风险去了哪里</h3>
+<p>Tyler Sigman 在访谈里解释过，一代不断调高英雄命中，玩家仍会因高命中攻击失手感到挫败。二代去掉常规命中属性，把不少临时状态做成可见、可消耗的令牌（Token）。没有特殊干扰时，普通攻击通常能命中。看见闪避的那一刻，玩家可以选择换人先打、换目标、移除状态，或者接受这一击的风险。</p>
+<p>这并没有抹去随机性。伤害区间、暴击、状态抗性和关系仍然会波动。变化在于<strong>有些原本到结算时才知道的危险，现在选目标时就能看见。</strong></p>
+<table><caption>读令牌时，同时看触发条件和后续动作</caption><thead><tr><th scope="col">令牌</th><th scope="col">普通效果</th><th scope="col">玩家会怎样改主意</th></tr></thead><tbody><tr><th scope="row">格挡 / 格挡＋</th><td data-name="普通效果">下一次伤害攻击减伤 50% / 75%</td><td data-name="玩家会怎样改主意">先用低价值伤害消耗，或寻找绕过手段</td></tr><tr><th scope="row">闪避 / 闪避＋</th><td data-name="普通效果">下次受攻击有 50% / 75% 概率闪避</td><td data-name="玩家会怎样改主意">清掉闪避，换目标，或接受一次低成本失败</td></tr><tr><th scope="row">致盲</th><td data-name="普通效果">下一次适用攻击有 50% 概率落空</td><td data-name="玩家会怎样改主意">先解盲、改做辅助、寻找能无视致盲的条件</td></tr><tr><th scope="row">力量 / 虚弱</th><td data-name="普通效果">下一次适用攻击增伤或减伤 50%</td><td data-name="玩家会怎样改主意">高价值攻击需要保护增益，避免被小技能先消费</td></tr><tr><th scope="row">易伤</th><td data-name="普通效果">下一次伤害攻击承伤增加 50%</td><td data-name="玩家会怎样改主意">倾向于把收益留给重击</td></tr><tr><th scope="row">嘲讽 / 受守护</th><td data-name="普通效果">前者在合法时约束攻击目标，后者把攻击转给守护者</td><td data-name="玩家会怎样改主意">核对敌方技能的目标范围、群攻和无视守护例外</td></tr><tr><th scope="row">晕眩 / 眩晕</th><td data-name="普通效果">Daze 延后行动，Stun 取消下一次行动</td><td data-name="玩家会怎样改主意">看看友军是否来得及补刀</td></tr><tr><th scope="row">连击</th><td data-name="普通效果">由特定技能消耗来触发不同附加效果</td><td data-name="玩家会怎样改主意">同一个目标的标记，应留给最合适的技能</td></tr></tbody></table>
+<figure class="lab" id="blocklab">
+<div class="labname">推演 02　 /　 二代 · 令牌消费</div><h4>先用 4 点轻击，还是先用 16 点重击？</h4>
+<p>同一名敌人只有一层所选状态。两次直接攻击都能打到它，首次命中消耗状态。下方比较两击潜在总伤害，不扣除溢出。</p>
+<div class="actions" role="group" aria-label="敌方状态"><button data-factor="1" type="button">无状态</button><button data-factor="0.5" type="button" aria-pressed="true">格挡</button><button data-factor="0.25" type="button">格挡＋</button><button data-factor="1.5" type="button">易伤</button></div>
+<div class="line"><span>先轻后重</span><div class="bar"><i id="ba1"></i><i class="loss" id="ba2"></i></div><b id="bat">18 点</b></div>
+<div class="line"><span>先重后轻</span><div class="bar"><i class="loss" id="bb1"></i><i id="bb2"></i></div><b id="bbt">12 点</b></div>
+<figcaption id="bmath">青色为轻击，橙色为重击。两组分别为 2 + 16 与 8 + 4。</figcaption>
+<label for="health">敌人当前生命 <output id="bhp" for="health">17</output></label><input type="range" min="1" max="28" value="17" id="health">
+<div class="result" id="bresult" aria-live="polite">先轻后重能击杀，反过来还剩 5 点生命。</div>
+<figcaption>示例仅有直伤、无护甲续命、无暴击、无其他修正。假定有两种合法的出手安排，游戏中要按实际行动队列落实。</figcaption>
+</figure>
+<h4>把敌人生命调到 8，会发生什么？</h4>
+<p>保持普通格挡，先轻后重的总伤仍高。但直接重击能用一手击杀，另一位英雄可以治疗、减压或者攻击别人。若敌人还插在我方两人之间行动，先重击甚至能阻止一次攻击。这里至少有三个评价标准，打掉多少血、几手解决、结算之前让敌人出手几次。</p>
+<aside class="note"><b>令牌与百分比防御的差异</b>若两次攻击都恒定减半，交换顺序始终是 10 点。只把持续时间改成“命中一次就消耗”，就产生了 18 和 12 的差距。二代用有限次数，让同伴出手的先后关系具有价值。</aside>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://store.epicgames.com/news/darkest-dungeon-2-early-access-interview?lang=en-US">Sigman 谈命中与令牌 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Tokens">令牌规则 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Combat_Mechanics_%28Darkest_Dungeon_II%29">二代战斗规则 ↗</a></div></section>
+<section id="second3"><div class="eyebrow">Ⅱ　/　03　 控制与行动队列</div><h3>从双晕到双盲，同一招为何换了用法</h3>
+<p>把两代瘟疫医生的 Blinding Gas 放在相同局面中。敌后排一个即将攻击，另一个正在准备支援。医生先手，只比较状态已成功施加后的结果。</p>
+<div class="versus"><div><h4>一代 · 眩晕</h4><p>被晕的两个敌人会各自跳过下一次行动。支援者原本打算做什么，通常不会影响控制效果。时间已被直接买到。</p></div><div><h4>二代 · 致盲</h4><p>以漫游者的常规版本为例，双后排承受致盲，另有连击机会。精通后还能尝试施加 Daze。敌人仍可能命中，或执行不依赖命中的辅助行为。</p></div></div>
+<p>假设两人下一手都是可被致盲影响的单体攻击，且独立结算。在两个致盲都已生效的前提下，双双落空、仅一个落空、都打中的概率分别为 25%、50%、25%。平均少挨一击和稳定少挨一击相差很大。只要其中一个暴露的英雄再吃一刀就会死，这个区别就足以改变决策。</p>
+<h4>推迟一手值多少，取决于插进来的队友</h4>
+<table><caption>示例 · 均假设 Daze 成功，敌人只有一次普通行动</caption><thead><tr><th scope="col">当前次序</th><th scope="col">延后后的结果</th><th scope="col">价值判断</th></tr></thead><tbody><tr><th scope="row">医生、弩手、强盗、老兵</th><td data-name="延后后的结果">医生、强盗、老兵、弩手</td><td data-name="价值判断">两人可以先补刀、守护或施加虚弱</td></tr><tr><th scope="row">医生、强盗、老兵、弩手</th><td data-name="延后后的结果">弩手原本就最后行动</td><td data-name="价值判断">单独延后几乎没有收益</td></tr><tr><th scope="row">弩手即将行动，已挂致死腐蚀</th><td data-name="延后后的结果">腐蚀随其行动开始一起推迟</td><td data-name="价值判断">若需要腾出尸体位置，延后甚至会妨碍计划</td></tr></tbody></table>
+<p>每轮开始时速度加随机项决定顺序。常规速度修正通常影响下一轮，Daze 可以干预还未发生的行动。再次叠加 Daze 可以转为 Stun，但要考虑抵抗与既有状态。英雄额外行动也有例外，某些额外行动不会按完整轮次推进持续伤害或冷却。</p>
+<p>因此延后和击杀形成互补。若队友能在插入的机会中收掉对手，软控制就达到了取消行动的结果。若他们全都忙于保命，或谁都打不到那个位置，控制只换来几秒钟的安心。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon%29">瘟疫医生 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon_II%29/Strategy">瘟疫医生技能解析 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Tokens">令牌规则 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Combat_Mechanics_%28Darkest_Dungeon_II%29">二代战斗规则 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Steadfast_Stewards_Retail_Release">英雄技能调整 ↗</a></div></section>
+
+<section id="second4"><div class="eyebrow">Ⅱ　/　04　 连击与英雄道途</div><h3>同一枚连击，谁用掉才最值</h3>
+<p>一代的常见标记能在持续期里服务多个输出。二代的连击（Combo）通常只能保留一枚，满足条件的技能可以消耗它。它本身没有统一的伤害倍率，具体好处写在使用它的技能上。这让配队出现两层问题，谁负责提供连击，哪些人会争用它。</p>
+<h4>一条可以被拆开的配合</h4>
+<ol><li>一名站在前两位、处于致盲状态的麻风剑士准备使用劈砍（Chop）。敌人位于 2 号位并带有闪避。</li><li>强盗先用追踪射击（Tracking Shot）处理目标的闪避并放上连击。若配合成立，麻风剑士可借连击无视自身致盲。这分别处理了攻击者与防守者两侧的风险。</li><li>如果中间的队友用另一项技能消耗了连击，劈砍的致盲风险就会回来。若只加连击而没处理敌人的闪避，劈砍仍可能失手。若强盗一枪本来就能杀死目标，整套铺垫又显得多余。</li></ol>
+<p>这个组合最有价值的部分，是把一次靠运气的主攻变成可以通过配合争取的确定性。成本也清楚，强盗为此放弃了自己的一次直接输出。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Tokens">令牌规则 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Highwayman_%28Darkest_Dungeon_II%29/Strategy">强盗 · 追踪射击 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Leper_%28Darkest_Dungeon_II%29/Strategy">麻风剑士 · 劈砍 ↗</a></div>
+<h4>道途和精通改变了队伍里的分工</h4>
+<p>多数英雄可逐渐解锁到 11 项技能、同时带 5 项，通常有四种道途可选。道途会重写部分技能与属性，精通点则在远征中由全队竞争，通常能让一项技能升级一次。英雄圣地解决长期解锁问题，旅店里的精通决定这趟旅程要依靠哪几招。</p>
+<table><caption>以瘟疫医生为例，不同分工会把缺口转移给谁</caption><thead><tr><th scope="col">道途</th><th scope="col">优先发挥的能力</th><th scope="col">需要重新检查</th></tr></thead><tbody><tr><th scope="row">漫游者 Wanderer</th><td data-name="优先发挥的能力">常规腐蚀、控制与治疗</td><td data-name="需要重新检查">一人同时担任补血和控场，危急时谁接替</td></tr><tr><th scope="row">外科医生 Surgeon</th><td data-name="优先发挥的能力">切割与近距离输出、自保</td><td data-name="需要重新检查">医生向前时，原来负责打 4 号位的技能还可用吗</td></tr><tr><th scope="row">炼金术士 Alchemist</th><td data-name="优先发挥的能力">组合腐蚀、流血与燃烧等持续伤害</td><td data-name="需要重新检查">遇到免疫持续伤害的部件，谁提供可靠直伤</td></tr><tr><th scope="row">医师 Physician</th><td data-name="优先发挥的能力">强化己方并干扰敌人</td><td data-name="需要重新检查">队友能否把换来的时间变成减员</td></tr></tbody></table>
+<p>第一个精通点可以加在高频技能上，也可以用来补足一项以前不存在的能力。若后排敌人总在我方主攻前出手，给致盲毒气加上延后的可能，就可能多出一次击杀窗口。若关键技能的问题是完全够不到 4 号位，单纯提高面板伤害无法修复它。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Heroes_%28Darkest_Dungeon_II%29">英雄与道途 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.gamepressure.com/darkest-dungeon-ii/differences-between-dd1-vs-dd2/zbf03b">技能栏差异 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon_II%29">二代瘟疫医生 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon_II%29/Strategy">瘟疫医生技能解析 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Steadfast_Stewards_Retail_Release">英雄技能调整 ↗</a></div></section>
+<section id="second5"><div class="eyebrow">Ⅱ　/　05　 治疗与死亡护甲</div><h3>为什么二代愿意让怪物的死期更可预测</h3>
+<h4>治疗分成了几个互相竞争的选择</h4>
+<p>以漫游者瘟疫医生为例。战地医疗（Battlefield Medicine）每场通常有三次机会，目标低于半血时基础恢复最大生命的 20%，精通后为 25%，还可清理流血、腐蚀与燃烧。清除持续伤害本身也可能是使用理由。不要把回血门槛理解为所有用途都被禁止。</p>
+<p>另一项技能无差别科学（Indiscriminate Science）有冷却，需要目标低于半血。基础治疗 10%，每个正面令牌再加 10%，并移除这些正面令牌。精通后负面令牌也能提供额外治疗并被清除。连击虽常给目标带来坏处，却不属于这个规则里的负面令牌。</p>
+<aside class="note"><b>为什么多回一点血，可能让人更危险</b>设队友最大生命 40，现有 12 血，身上正好两层普通格挡。未精通的无差别科学能回 12 点并消耗格挡，战地医疗回 8 点并保留格挡。若接下来有两次各 8 点的普通直伤，前者最后剩 8 血，后者剩 12 血。若接下来没有攻击、格挡即将过期，前者就更划算。忽略其他修正。</aside>
+<p>这解决了一部分一代残局反复刷满的动机，同时产生新问题。玩家可能明知下一击危险，却要等生命先跌到门槛下。战斗物品、守护、削弱、延后行动在这里承担了预防作用。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon_II%29">二代瘟疫医生 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon_II%29/Strategy">瘟疫医生技能解析 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Tokens">令牌规则 ↗</a></div>
+<h4>免费行动把成本移到了遭遇之前</h4>
+<p>每名英雄可装备一组战斗物品，通常能在自己行动开始时先用一件，再出技能。用一次性恢复品救人，随后马上打掉威胁，比只治疗后继续挨打少了一轮反复。物品有数量和装备槽限制，战斗中不能随意从背包调换，巢穴连续战之间同样要提前计划。</p>
+<p>因此给谁装备往往和买什么一样重要。假设最慢的英雄携带唯一救援品，濒死队友的流血却先结算。背包价值没有减少，实际可用的救援机会却已经消失。把物品交给更有机会提前出手的人，改变的是物品抵达危机的时点。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Combat_Items">战斗物品 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Combat_Mechanics_%28Darkest_Dungeon_II%29">二代战斗规则 ↗</a></div>
+<h4>英雄保留悬念，怪物改成可数的死亡护甲</h4>
+<p>二代普通英雄的初始基础死亡抗性多为 60%，会受解锁与修正影响。死门中每扛过一次伤害，抗性继续下降 10 个百分点。多种持续伤害与再生在行动开始时合并结算，例如 6 点流血、2 点燃烧、4 点再生，净伤害为 4，形成一次伤害事件。</p>
+<p>怪物一侧曾经也靠概率扛住致命伤。2023 年 9 月更新将其改成可见的死亡护甲（Death Armor）。普通无甲怪物归零就死。拥有死亡护甲的敌人，归零时消耗一层，之后每次有效伤害再耗一层，零层后下一次伤害才会杀死它。足够等级的处决（Execution）可以在致命一击中直接绕过剩余层数。</p>
+<table><caption>示例 · 5 血、2 层死亡护甲，无治疗或特殊触发</caption><thead><tr><th scope="col">做法</th><th scope="col">首击结算</th><th scope="col">还需要什么</th></tr></thead><tbody><tr><th scope="row">普通 8 点伤害</th><td data-name="首击结算">0 血，剩 1 层</td><td data-name="还需要什么">再造成两次有效伤害</td></tr><tr><th scope="row">普通 20 点伤害</th><td data-name="首击结算">0 血，剩 1 层</td><td data-name="还需要什么">过量伤害不能多剥一层</td></tr><tr><th scope="row">带处决 1 的 8 点伤害</th><td data-name="首击结算">0 血，剩 1 层</td><td data-name="还需要什么">处决等级不足，不额外剥甲</td></tr><tr><th scope="row">带处决 2 的 8 点伤害</th><td data-name="首击结算">直接击杀</td><td data-name="还需要什么">下一手可以处理其他威胁</td></tr></tbody></table>
+<p><strong>保留英雄生还的不确定性，减少敌人反复赖活的不确定性。</strong>前者能让玩家在绝境里期待奇迹，后者常常让玩家怀疑精确安排的补刀有什么用。双方采用不同规则，恰好照顾了两种不同的情绪。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://steamdb.info/patchnotes/12290220/">2023 死亡护甲改版 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Death%27s_Door_%28Darkest_Dungeon_II%29">死门与处决 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Combat_Mechanics_%28Darkest_Dungeon_II%29">二代战斗规则 ↗</a></div></section>
+
+<section id="second6"><div class="eyebrow">Ⅱ　/　06　 关系与旅店</div><h3>压力从一个人的危机，变成六段关系的成本</h3>
+<p>一代普通英雄到 100 压力后，折磨可能持续影响多个回合。二代把压力压缩到 0～10 格。普通英雄在战斗中到达 10 点时，基础约 80% 崩溃（Meltdown），20% 坚毅（Resolute）。崩溃与坚毅更像一次冲击，之后的后果分散在生命、死亡抗性、怪癖和队友关系里。苦修者等特殊英雄另有规则。</p>
+<div class="versus"><div><h4>崩溃</h4><p>若当前生命高于最大生命的 10%，会跌至约一成。已经低于这一水平也不会因此回升。与队友的亲和度受损，死亡抗性在到达下个旅店前受到惩罚。</p></div><div><h4>坚毅</h4><p>英雄获得大幅治疗、抗性方面的好处，并改善与同伴的亲和度。这足以创造一次反攻机会，但很难把低概率的翻盘当作常规恢复手段。</p></div></div>
+<p>最大的陷阱是把 9 点压力当成唯一的警戒线。4～6 点开始可能出现消极言语，7～9 点时消极互动的风险更高。一名角色和另外三人都有联系，四人共六对。一个人崩溃，可能同时影响三段关系。在一段长路开始前先把高压力降下来，能减少之后反复产生的麻烦。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Stress_%28Darkest_Dungeon_II%29">二代压力 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/13_December_2022">关系系统改版说明 ↗</a></div>
+<h4>旅店为什么是一道重要的战术关口</h4>
+<p>每对英雄的亲和度独立，范围 0～20。支援、连续攻击同一敌人、路线选择、旅店用品都有机会改变它。离开旅店进入新区域时，会根据亲和度与其他修正决定是否产生正向或负向关系。忏悔中这类关系通常持续一个区域。</p>
+<table><caption>两段关系各加一点，结果可能完全不同</caption><thead><tr><th scope="col">原本亲和度</th><th scope="col">这一点带来的变化</th><th scope="col">策略含义</th></tr></thead><tbody><tr><th scope="row">8 → 9</th><td data-name="这一点带来的变化">从不友善跨入中性档</td><td data-name="策略含义">常规负面关系基础概率由约 33% 降至 5%</td></tr><tr><th scope="row">11 → 12</th><td data-name="这一点带来的变化">仍在中性档</td><td data-name="策略含义">有了缓冲，但未跨过概率分档</td></tr><tr><th scope="row">13 → 14</th><td data-name="这一点带来的变化">从中性跨入友善档</td><td data-name="策略含义">常规正面关系基础概率由约 5% 提至 33%</td></tr><tr><th scope="row">16 → 17</th><td data-name="这一点带来的变化">从友善跨入非常友善档</td><td data-name="策略含义">常规正面关系基础概率由约 33% 提至 65%</td></tr></tbody></table>
+<p class="muted">表中为常规分档基值，未计首间旅店、怪癖与其他修正。一次酒馆道具也未必稳定增加一点。</p>
+<p>正向关系可能祝福技能，使出招时同伴也受益。负向关系可能诅咒技能，将其强制放进技能栏并锁住，使用时还会给另一人带来负面效果。若诅咒落在唯一救援技能上，救一人可能同时伤害另一段配合。若锁住的是平时不用的技能，代价则是挤掉一项原本准备好的能力。</p>
+<aside class="note"><b>为什么这比全队平均好感更有意义</b>假设只有一件能稳定加一点亲和度的物品，一对是治疗者与前排，当前 8 点。另一对是两名输出，当前 13 点。若下一场预计要靠频繁救援，就先降低第一对的负面风险。若治疗已有备用方案，争取第二对的正向协作也有理由。决定分配的是哪条配合最经不起破坏。</aside>
+<p>代价是反馈延迟。玩家可能记得上一场为了救人得罪了谁，却很难还原几场以前的哪次选路导致这次诅咒。界面能否预告亲和变化、显示分档与标出受影响的技能，直接决定玩家会把结果理解为自己的选择还是额外惩罚。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Relationships">关系与技能 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/13_December_2022">关系系统改版说明 ↗</a></div></section>
+<section id="second7"><div class="eyebrow">Ⅱ　/　07　 一场失落军团遭遇</div><h3>面对鼓手和主教，击杀顺序要算到尸体之后</h3>
+<p>用密林（The Tangle）的失落军团做一场机制推演。设敌方前两位是两名普通步兵，后排有主教与鼓手。我方从后到前是瘟疫医生、强盗、老兵、麻风剑士。这里把可共存的能力摆在一起分析，具体出手顺序、站位与状态属于假设，未指定固定刷怪组合。</p>
+<table><caption>三种敌人如何协同</caption><thead><tr><th scope="col">敌人</th><th scope="col">你看得见的威胁</th><th scope="col">容易漏算的影响</th></tr></thead><tbody><tr><th scope="row">步兵 Foot Soldier</th><td data-name="你看得见的威胁">格挡、直接攻击、掩护队友</td><td data-name="容易漏算的影响">普通攻击可能先被格挡吸收，或被守护改换目标</td></tr><tr><th scope="row">鼓手 Drummer</th><td data-name="你看得见的威胁">下令、要求保护、让一名英雄成为集火目标</td><td data-name="容易漏算的影响">在场时为敌方提供极高位移抗性，还可能在轮初免费下令</td></tr><tr><th scope="row">主教 Bishop</th><td data-name="你看得见的威胁">积攒祝祷，干扰英雄</td><td data-name="容易漏算的影响">集齐两枚祝祷并有合适尸体，就可能复活阵亡者</td></tr></tbody></table>
+<h4>第一步，先看哪些解法已经失效</h4>
+<p>从一代学来的直觉是把后排拉进前排。但鼓手尚在时，整队位移抗性大幅提高。继续尝试硬拉，等于用一次稀缺行动挑战很差的胜算。若鼓手还处于守护中，直接把最强单体攻击交给它，也可能只是让有格挡的步兵接下一刀。</p>
+<h4>第二步，比较「杀人」和「让他没法回来」</h4>
+<p>假设尸体已存在，主教已攒齐两枚祝祷，医生在它之前行动。有把握先杀主教时，直接消除复活者。若医生一招杀不了它，可以考虑用镁雨（Magnesium Rain）清尸。一代的暴击或持续伤害击杀能免留尸体，二代通常仍会留尸。相同的腐蚀战术，在这里需要单独安排后续处理。</p>
+<h4>第三步，反过来改一个条件</h4>
+<p>若主教没有祝祷、地上没有尸体，鼓手却已把濒死同伴变成集火目标，复活只是未来威胁。此时优先保护同伴、削弱能在救援前动手的步兵，可能优于继续攻打主教。若消灭其余失落军团只留下鼓手，它还可能自尽并给英雄压力，不能把它当成完全无害的恢复机会。</p>
+<aside class="note"><b>这组敌人的设计价值</b>鼓手限制你能否改变空间，主教改变一次击杀能持续多久，步兵把时间转换成实际伤害。删掉其中任何一种，玩家的有效招法都会改变。怪物组合因此有了超出血量相加的意义。</aside>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Drummer">鼓手 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/The_Tangle">密林与失落军团 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Corpse_%28Darkest_Dungeon_II%29">尸体与主教复活 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Plague_Doctor_%28Darkest_Dungeon_II%29">二代瘟疫医生 ↗</a></div></section>
+<section id="second8"><div class="eyebrow">Ⅱ　/　08　 四场首领战</div><h3>四场首领战，分别检查四种能力</h3>
+<h4>一　否认枷锁（The Shackles of Denial）</h4>
+<p>每轮开始，一把锁会封住近战、远程、治疗或压力恢复中的一类。某些限制也影响相应物品。每打掉一把锁，之后就少一种封禁，但其死亡又会给剩余锁带来好处。例如治疗锁死亡会为其他锁恢复生命。</p>
+<p><strong>设计问题是功能备份。</strong>如果所有人都依赖同一类型的攻击，四人齐全也可能没人能完成当轮任务。若打算先处理治疗锁，在其他锁仍接近满血时完成击杀，可以减少它的死亡治疗收益。先集火和先平均消耗，在此付出的代价不同。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/The_Shackles_of_Denial">否认枷锁 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Tokens">令牌规则 ↗</a></div>
+<h4>二　图书管理员（Librarian）</h4>
+<p>三摞书把首领挡在后方。它一边烧书向前推进，一边利用致盲、闪避和重排阵型干扰玩家。书烧光后，它可以点燃自身并连续发动危险的群体攻击。</p>
+<p><strong>书堆既阻碍近战，又替英雄争取时间。</strong>想让近战提前摸到首领，可以主动打书，但同时加快了危险阶段。把它与一代预言家的长椅对照，两个战场看起来都像「前面有东西，首领站在最后」，前者提早拆障碍会缩短安全期，后者拆障碍有额外收益。战斗目标的价值由后果决定。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Librarian">图书管理员 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Prophet">预言家 ↗</a></div>
+<h4>三　沉睡将军（Dreaming General）</h4>
+<p>后排的根系无法被常规方式杀死，却会不断让藤蔓缠上英雄。缠绕过深会迫使英雄使用给同伴施压的行为。击中根系可以回退藤蔓，可反复触碰又会推动危险的地面预告与重击。只打将军会失去队伍控制，只顾打根则迟迟无法结束战斗。</p>
+<p><strong>这里必须区分打中几次和造成多少伤害。</strong>同时覆盖根系与将军的技能可以兼顾解围与推进击杀。若站位无法覆盖第四格，面板再高也很难弥补。将军这道题的不足在于，一旦玩家建立稳定的触碰节奏，后半段可能变成重复执行。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Dreaming_General">沉睡将军 ↗</a></div>
+<h4>四　沸腾叹息（Seething Sigh，第二章）</h4>
+<p>双肺分别占据 1、4 号位，核心占中间两格。首领吸气后，玩家要在轮末前让对应肺部承受足够的伤害，消除吸气。压住肺部只能解除这一轮的威胁，最终仍要击杀核心。双肺没有正常行动并免疫持续伤害，擅长慢慢腐蚀核心的队伍也需要另外准备两端的直伤。</p>
+<p><strong>这场战斗检查的是两端分别能保底打多少。</strong>把所有伤害相加得到的队伍输出，在这里很容易误导玩家。下一节只拆这一轮。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Seething_Sigh">沸腾叹息 ↗</a></div></section>
+
+<section id="second9"><div class="eyebrow">Ⅱ　/　09　 双肺伤害分配</div><h3>同样 21 点直伤，13 加 8 为什么会输给 12 加 9</h3>
+<p>普通未增血状态下，前肺最大生命 200，后肺 150。清除吸气所需的本轮伤害为该肺最大生命的 6%，分别是 12 和 9。厌恶值到顶等生命修正可能提高实际门槛。这里用双肺均吸气的普通局面，观察各位置的缺口。</p>
+<figure class="lab" id="breathlab">
+<div class="labname">推演 03　 /　 二代 · 双肺</div>
+<h4>留给最后一名英雄的任务</h4>
+<p>设本轮已造成下方两笔直伤，余下一手能对任一目标稳定打 2 点。改动命中结果，看看这一手应该给谁。</p>
+<div class="cols">
+<div><label for="front">前肺已受伤害 <output id="frontval" for="front">13</output></label><input type="range" id="front" min="7" max="16" step="1" value="13"></div>
+<div><label for="back">后肺已受伤害 <output id="backval" for="back">8</output></label><input type="range" min="4" max="13" value="8" id="back" step="1"></div>
+</div>
+<div class="actions" role="group" aria-label="选择伤害样本"><button data-split="13,8" aria-pressed="true" type="button">13 ＋ 8</button><button data-split="12,9" type="button">12 ＋ 9</button><button data-split="11,8" type="button">11 ＋ 8</button></div>
+<p>最后 2 点的去向</p><div class="actions" role="group" aria-label="选择最后一击的目标"><button type="button" data-aim="front">前肺</button><button type="button" data-aim="core" aria-pressed="true">核心</button><button type="button" data-aim="back">后肺</button></div>
+<div class="lung">
+<div id="frontbox"><small>1 位 · 前肺</small><b id="fn">13 / 12</b><small id="fs">已压制</small></div>
+<div><small>2、3 位 · 核心</small><b id="cn">+2</b><small>额外伤害</small></div>
+<div id="backbox" class="danger"><small>4 位 · 后肺</small><b id="bn">8 / 9</b><small id="bs">缺 1 点</small></div></div>
+<div class="result" id="breathtext" aria-live="polite">后肺还差 1 点，前肺的溢出无法转移。</div>
+<figcaption>假定首领本轮不会被击杀，双方没有干扰。伤害分配和最后一手为教学假设，真实技能受射程、位置、伤害浮动与状态限制。图中不计算首领的其他攻击。</figcaption>
+</figure>
+<h4>三个局面，三个考点</h4>
+<ol><li><strong>13 ＋ 8。</strong>合计 21 已经够，后肺却短 1。最后一手若能打到后排，2 点直伤也能阻止一次群体攻击。玩家会重新评价低伤害、高覆盖技能的价值。</li>
+<li><strong>12 ＋ 9。</strong>两肺刚好都达标。最后一手可以打核心、恢复或为下轮准备。若已经知道队友能稳定补足，前两手也许可以更早把资源转到核心。</li>
+<li><strong>11 ＋ 8。</strong>两边各差 1，剩下的单体 2 点无法同时交差。理论上一招可同时打到两肺且各造成 1 点直伤的攻击，会比这个单体 2 点更有价值。若不能全解，至少清掉一侧，减轻这一轮的呼气。</li></ol>
+<p>更深一层的取舍是核心的剩余生命。若下一手能确定击杀核心，继续解肺就没有意义。于是同一场战斗会从分配防守任务，过渡到寻找一个可以停止防守的时刻。设计的成败取决于这个时刻能否被玩家读出来。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Seething_Sigh">沸腾叹息 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Loathing">厌恶值 ↗</a></div></section>
+<section id="second10"><div class="eyebrow">Ⅱ　/　10　 路线与王国</div><h3>路上避开一场战斗，可能让山顶多打一轮</h3>
+<h4>厌恶值给绕路标上代价</h4>
+<p>「忏悔」中的厌恶值（Loathing）会随某些路线与节点增长。完整打赢合适的节点战斗可以降低厌恶，普通路战并不等价。走进巢穴却没有击败巢穴首领，也不能指望获得完整清除的效果。到顶可令忏悔首领生命增加 10%，并有火光损失及章节相关惩罚，之后厌恶重置。</p>
+<p>这就是为什么一段路的决定会回到双肺。若增加生命导致原来的保底伤害刚好低于门槛，受影响的不只是一点首领血量。原先能打核心的那名英雄，可能每轮都得拿来补一刀。一个逐渐积累的地图风险，由此转化成离散的行动次数。</p>
+<h4>马车把探索损耗带进战斗开局</h4>
+<p>车轮关系到旅行中的恢复，护甲影响战斗开始时的保护。不同道路会损伤不同部件，严重受损时还可能遭遇修车危机。只数路线有几场战斗，很容易漏掉下一场以什么状态开局。尤其在准备进巢穴时，能否用第一轮主动进攻，可能比多带一件普通战利品更重要。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Loathing">厌恶值 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Stagecoach_%28Darkest_Dungeon_II%29">马车 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Confessions">忏悔模式 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Seething_Sigh">沸腾叹息 ↗</a></div>
+<h4>「王国」给同一场战斗换了一个目标</h4>
+<p>王国（Kingdoms）是独立的战略战役。地图上有相连的旅店和营地，敌人会围攻据点。英雄可以随马车行动，也可以留守与休养，民兵能参与守城。疲劳会削减最大生命，休整、驻防和救援距离成为新的限制。</p>
+<table><caption>同一个残血主力，放进两种模式</caption><thead><tr><th scope="col">决策</th><th scope="col">忏悔 Confessions</th><th scope="col">王国 Kingdoms</th></tr></thead><tbody><tr><th scope="row">为什么要赢</th><td data-name="忏悔 Confessions">保持远征队到达山巅的能力</td><td data-name="王国 Kingdoms">保住据点和未来几天的防线</td></tr><tr><th scope="row">接下来谁来打</th><td data-name="忏悔 Confessions">围绕当前四人修复配合</td><td data-name="王国 Kingdoms">考虑接替者、守军、调动和疲劳</td></tr><tr><th scope="row">何时主动承受损失</th><td data-name="忏悔 Confessions">一场巢穴战能补齐进山条件或降低后患</td><td data-name="王国 Kingdoms">一场守城战可以给其他英雄争取赶路与休整时间</td></tr><tr><th scope="row">失败会波及哪里</th><td data-name="忏悔 Confessions">当前远征、英雄记忆及这次构筑</td><td data-name="王国 Kingdoms">地图控制、队伍调度和战役剩余时间</td></tr></tbody></table>
+<p>评价一个治疗技能时，在忏悔里要看它能否帮这四人继续赶路。在王国里还要问，保住这名英雄能否让另一个人留在关键旅店。战斗内的一次救援因而可能带有地图价值。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://store.steampowered.com/app/1940340/Darkest_Dungeon_II/">Red Hook · 双模式 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Kingdoms">王国战役 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Kingdoms/Fatigue">疲劳 ↗</a></div></section>
+<section id="second11"><div class="eyebrow">Ⅱ　/　11　 反馈与设计代价</div><h3>二代更容易规划，也更容易让人读累</h3>
+<p>二代用三维角色动画延续鲜明的剪影和夸张动作。它同时要求玩家持续阅读角色下方的令牌、出手顺序、技能说明和关系后果。一个成功的表现细节，是可以把同一刀拆为三个可观察的事件。出手前看得见格挡，打中时看得见伤害变化，结算后看得见那一层已经消失。下一位英雄能据此立刻改计划。</p>
+<table><caption>设计收益与相应代价</caption><thead><tr><th scope="col">变化</th><th scope="col">得到的体验</th><th scope="col">容易出问题的位置</th></tr></thead><tbody><tr><th scope="row">可见令牌</th><td data-name="得到的体验">玩家能主动把高风险攻击换成低风险试探</td><td data-name="容易出问题的位置">叠加许多小图标后，容易漏掉消费条件或免疫例外</td></tr><tr><th scope="row">控制依赖跟进</th><td data-name="得到的体验">输出、保护、延后可以互相接力</td><td data-name="容易出问题的位置">先后顺序不同，表面相同的技能价值可能接近零</td></tr><tr><th scope="row">有限治疗与物品</th><td data-name="得到的体验">残局少了重复治疗，危急回合能连续补救</td><td data-name="容易出问题的位置">局外没带对物品的错误，到战斗中才显现</td></tr><tr><th scope="row">诅咒锁技能</th><td data-name="得到的体验">人际关系进入按键层面</td><td data-name="容易出问题的位置">关键工具被挤出技能栏，玩家可能觉得构筑被破坏</td></tr><tr><th scope="row">章节能力检查</th><td data-name="得到的体验">每次出发都有明确的准备方向</td><td data-name="容易出问题的位置">前几小时顺利，最后才发现射程断档，学习成本过高</td></tr><tr><th scope="row">首领机制可解</th><td data-name="得到的体验">初见后能用知识明显改善表现</td><td data-name="容易出问题的位置">稳定解法形成后，重复操作可能盖过临场判断</td></tr></tbody></table>
+<p>我认为二代最成功的改动是让玩家可以决定哪一次攻击承担损失。最有争议的地方是，一些失败早在几站前就已埋下，却要等到首领战才显现。把风险交给玩家管理，还要给他足够早的证据和足够晚的修正机会。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://www.darkestdungeon.com/darkest-dungeon-2/about/">Red Hook · 二代概览 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://store.epicgames.com/news/darkest-dungeon-2-early-access-interview?lang=en-US">Sigman 谈命中与令牌 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Tokens">令牌规则 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Relationships">关系与技能 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Death%27s_Door_%28Darkest_Dungeon_II%29">死门与处决 ↗</a></div></section>
+
+<header id="compare" class="part"><div><span>第 Ⅲ 卷　/　对读</span><h2>两代取舍与搜打撤</h2><p>把两代放回同一道题里。一次攻击可以失败，玩家看得见原因吗？失败以后，是否还有一次凭判断救回局面的机会？</p></div><b aria-hidden="true">Ⅲ</b></header>
+<section id="compare1"><div class="eyebrow">Ⅲ　/　01　 关键规则对照</div><h3>哪些风险应该看得见，哪些值得保留悬念</h3>
+<table><caption>两代战斗的关键分歧</caption><thead><tr><th scope="col">问题</th><th scope="col">一代经典探险</th><th scope="col">二代忏悔</th></tr></thead><tbody><tr><th scope="row">伤害会不会落空</th><td data-name="一代经典探险">常规命中与闪避参与判断</td><td data-name="二代忏悔">通常先读致盲、闪避和其他可见条件</td></tr><tr><th scope="row">攻击打在谁身上</th><td data-name="一代经典探险">位置决定技能与射程，守护改变目标</td><td data-name="二代忏悔">同样受位置约束，叠加嘲讽、守护、令牌消耗</td></tr><tr><th scope="row">队友怎么配合</th><td data-name="一代经典探险">一次标记可供多名输出利用</td><td data-name="二代忏悔">连击常被特定技能消费，触发效果依技能而异</td></tr><tr><th scope="row">控制如何兑现</th><td data-name="一代经典探险">成功眩晕直接拿走一次行动</td><td data-name="二代忏悔">延后和致盲需要结合行动顺序与敌方技能</td></tr><tr><th scope="row">击杀能否推进阵型</th><td data-name="一代经典探险">暴击与持续伤害致死可免留尸体</td><td data-name="二代忏悔">多数死亡会留尸，清尸还会切断复活等后续行为</td></tr><tr><th scope="row">谁能活过致命伤</th><td data-name="一代经典探险">英雄在死门检定，普通敌人归零死亡</td><td data-name="二代忏悔">英雄仍承担概率风险，部分怪物改为死亡护甲</td></tr><tr><th scope="row">治疗为何珍贵</th><td data-name="一代经典探险">反复恢复与反拖延规则相互拉扯</td><td data-name="二代忏悔">常见门槛、次数和冷却，物品提供即时额外动作</td></tr><tr><th scope="row">压力破坏什么</th><td data-name="一代经典探险">英雄可能进入持续失控，压力带回城镇</td><td data-name="二代忏悔">一次崩溃影响血线与亲和，下一段旅程可能锁技能</td></tr><tr><th scope="row">胜利的代价</th><td data-name="一代经典探险">要不要保住老兵与物资，提前回城</td><td data-name="二代忏悔">当前四人的配合能否撑过下一段路和山巅</td></tr></tbody></table>
+<p>如果关心玩家为什么珍惜一个角色，优先研究一代的死门、压力与永久损失。如果关心如何把每一手的先后变成策略，优先研究二代的格挡、连击和死亡护甲。如果关心搜打撤最核心的贪心与止损，则把预言家的长椅与二代的厌恶放在一起看。前者奖励多冒一次险，后者让一路避战也有代价。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://media.gdcvault.com/gdc2016/Presentations/Sigman_Tyler_Darkest_Dungeon_a.pdf">Sigman · GDC 设计复盘 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://store.epicgames.com/news/darkest-dungeon-2-early-access-interview?lang=en-US">Sigman 谈命中与令牌 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://steamdb.info/patchnotes/12290220/">2023 死亡护甲改版 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://darkestdungeon.wiki.gg/wiki/Corpse_%28Darkest_Dungeon_II%29">尸体与主教复活 ↗</a></div></section>
+<section id="compare2"><div class="eyebrow">Ⅲ　/　02　 医院药房推演</div><h3>第一人称回合战里怎样验证目标选择</h3>
+<p class="muted">以下是研究情境，供讨论。示例不更改正式规则。</p>
+<p>队伍进入药房，老周被近处的感染者抓住，后方喷吐者瞄准了护送者。轮到闻川时，先观察老周眼前的危险，再回到闻川判断该打谁。</p>
+<ol><li>比较护送者满血和濒危时，玩家优先点哪张目标卡，理由是什么。</li>
+<li>保持伤害和顺序不变，改变队员与遮挡物的相对位置。检查玩家能否从当前眼位找到意图对应的敌人。</li>
+<li>把两只敌人放到相近的视线方向，确认编号、缠斗关系和预演结果能否帮助玩家在出手前发现误选。</li></ol>
+</section>
+<section id="compare3"><div class="eyebrow">Ⅲ　/　03　 验证办法与资料</div><h3>把设计判断变成可以观察的问题</h3>
+<table><caption>原型验证建议，不含预设合格率</caption><thead><tr><th scope="col">要验证的判断</th><th scope="col">只改变一个条件</th><th scope="col">观察什么</th></tr></thead><tbody><tr><th scope="row">敌人组合能改变目标优先级</th><td data-name="只改变一个条件">相同怪群，交换尖啸者和近身敌人的威胁到达时间</td><td data-name="观察什么">第一枪目标、是否中止搜柜、理由能否说清</td></tr><tr><th scope="row">控制创造操作时间</th><td data-name="只改变一个条件">击退窗口分别设为 1.5 秒和 2.5 秒，换弹固定 2 秒</td><td data-name="观察什么">换弹是否成功、玩家是否主动改招、失败是否可预判</td></tr><tr><th scope="row">给战利品后玩家会重新估价</th><td data-name="只改变一个条件">装备和敌群不变，改变背包中已有物资</td><td data-name="观察什么">再搜一柜的比例、撤离时点、主动回头的理由</td></tr><tr><th scope="row">危险反馈可以解释死亡</th><td data-name="只改变一个条件">战斗参数不变，仅改变前摇提示的清晰度</td><td data-name="观察什么">玩家能否指出哪次选择留下了无法补救的时间缺口</td></tr></tbody></table>
+<p>值得保留的变化，是玩家能说出自己为什么这次换了目标、提前撤了，或决定再冒一次险。若玩家从头到尾只用最高伤害的武器，或每次翻车都说“我没看见”，优先复查空间、时间和反馈，再评估数值。</p>
+<h4>资料与口径</h4>
+<p>创作意图依据主创撰文、GDC 分享、访谈与版本说明。具体技能和首领规则以各节所列游戏资料页交叉核对。早期开发访谈用于解释设计取向，后续改动按改版后的机制描述。规则可能随补丁、道途、难度、怪癖、火焰和特殊挑战改变。</p>
+<p>概率与交互为规则推算，战斗局面为教学构造，不代表实机采样或通关胜率。战术取舍、反馈评价和迁移建议属于分析。正文与交互可离线阅读，外部参考链接需要联网。</p>
+<div class="refs"><span>查阅</span><a target="_blank" rel="noopener noreferrer" href="https://media.gdcvault.com/gdc2016/Presentations/Sigman_Tyler_Darkest_Dungeon_a.pdf">Sigman · GDC 设计复盘 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://media.gdcvault.com/gdc2016/Presentations/Bourassa_Chris_a%20torch%20in.pdf">Bourassa · 创意指导 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.gamedeveloper.com/design/game-design-deep-dive-i-darkest-dungeon-s-i-affliction-system">两位主创谈压力系统 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://store.epicgames.com/news/darkest-dungeon-2-early-access-interview?lang=en-US">Sigman 谈命中与令牌 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.darkestdungeon.com/darkest-dungeon-2/about/">Red Hook · 二代概览 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://store.steampowered.com/app/1940340/Darkest_Dungeon_II/">Red Hook · 双模式 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://steamdb.info/patchnotes/12290220/">2023 死亡护甲改版 ↗</a></div></section>
+</main></div>
+<footer><div class="shell"><span>暗黑地牢 Ⅰ &amp; Ⅱ　 /　 战斗设计研究　 ·　 2026.12</span><a href="#top">返回封面 ↑</a></div></footer>
+<script>
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+const put=(id,s)=>{el(id).textContent=s};
+const active=(selector,fn)=>all(selector).forEach(btn=>btn.setAttribute('aria-pressed',String(fn(btn))));
+const line=(id,val)=>{el(id).style.width=val+'%'};
+const percent=n=>(Math.round(n*10000)/100).toFixed(2)+'%';
+function refreshSpeed(){
+ const speed=Number(el('speed').value);
+ put('spval',speed);
+ let hits=0;
+ for(let a=1;a<=8;a++)for(let b=1;b<=8;b++)if(speed+a>=8+b) hits++;
+ const p=hits/64,rows=[p,p*.875,p*.875*.9];
+ rows.forEach((n,i)=>{line('sbar'+(i+1),n*100);put('snum'+(i+1),percent(n))});
+ active('[data-speed]',btn=>Number(btn.dataset.speed)===speed);
+ put('sresult','速度 '+speed+' 时有 '+hits+' / 64 种组合能抢先。'+(speed>=15?'先手已确定，仍可能未命中或被抵抗。':'最终拦截率约 '+percent(rows[2])+'。'));
+}
+el('speed').addEventListener('input',refreshSpeed);
+all('[data-speed]').forEach(b=>b.addEventListener('click',()=>{el('speed').value=b.dataset.speed;refreshSpeed()}));
+refreshSpeed();
+let factor=.5;
+function refreshBlock(){
+ const hp=Number(el('health').value);
+ put('bhp',hp);
+ active('[data-factor]',btn=>Number(btn.dataset.factor)===factor);
+ const a=4*factor,b=16*factor;
+ [['ba1',a],['ba2',16],['bb1',b],['bb2',4]].forEach(([x,y])=>line(x,y/28*100));
+ put('bat',a+16+' 点');put('bbt',b+4+' 点');
+ put('bmath','青色为轻击，橙色为重击。先轻后重 '+a+' + 16，先重后轻 '+b+' + 4。');
+ const steps=(first,second)=>first>=hp?1:(first+second>=hp?2:3);
+ const result=(first,second)=>steps(first,second)===1?'一手击杀':steps(first,second)===2?'两手击杀':'两手后剩 '+(hp-first-second)+' 血';
+ const sa=steps(a,16),sb=steps(b,4);
+ let tip=sa===sb?(sa===3?'两种顺序都不够，需要补刀。':sa===1?'轻击已经足够，可以留下重击。':'按击杀所需行动数看，两种顺序相同。'):sa<sb?'先轻击能更早解决。':'先重击能更早解决。';
+ put('bresult','轻击在先，'+result(a,16)+'。重击在先，'+result(b,4)+'。'+tip);
+}
+all('[data-factor]').forEach(btn=>btn.addEventListener('click',()=>{factor=Number(btn.dataset.factor);refreshBlock()}));
+el('health').addEventListener('input',refreshBlock);refreshBlock();
+let aim='core';
+function refreshBreath(){
+ const f=Number(el('front').value),b=Number(el('back').value);
+ put('frontval',f);put('backval',b);
+ active('[data-aim]',btn=>btn.dataset.aim===aim);
+ active('[data-split]',btn=>btn.dataset.split===f+','+b);
+ const x=f+(aim==='front'?2:0),y=b+(aim==='back'?2:0);
+ const left=Math.max(12-x,0),right=Math.max(9-y,0);
+ put('fn',x+' / 12');put('bn',y+' / 9');put('cn',aim==='core'?'+2':'+0');
+ put('fs',left?'缺 '+left+' 点':'已压制');put('bs',right?'缺 '+right+' 点':'已压制');
+ el('frontbox').classList.toggle('danger',left>0);el('backbox').classList.toggle('danger',right>0);
+ let s=left&&right?'两肺仍有吸气，轮末将面对更强的呼气。':left||right?(left?'前':'后')+'肺仍差 '+(left||right)+' 点，轮末仍会呼气。':'两侧均达标，本轮呼气威胁解除。';
+ if(f>=12&&b>=9)s+=aim==='core'?'最后一手推进了核心击杀。':'原本就已达标，最后一手可以改打核心。';
+ else if(f<12&&b<9)s+='两侧均有缺口，仅剩一次单体攻击，无法同时压制。';
+ else if(f<10||b<7)s+='单靠最后 2 点不够填补缺口。';
+ else if(left||right)s+='改把最后一手给'+(left?'前':'后')+'肺即可解除。';
+ put('breathtext',s);
+}
+all('[data-split]').forEach(btn=>btn.addEventListener('click',()=>{const s=btn.dataset.split.split(',');el('front').value=s[0];el('back').value=s[1];refreshBreath()}));
+all('[data-aim]').forEach(btn=>btn.addEventListener('click',()=>{aim=btn.dataset.aim;refreshBreath()}));
+['front','back'].forEach(id=>el(id).addEventListener('input',refreshBreath));refreshBreath();
+el('print').addEventListener('click',()=>window.print());
+el('chapters').addEventListener('change',ev=>{const id=ev.target.value;if(id)location.hash=id;ev.target.selectedIndex=0;});
+const points=all('main .part,main section'),links=all('.sidenav a[href]'),navs=all('[data-volume]');
+let last='',waiting=false;
+function update(){
+ const y=window.scrollY;
+ const max=Math.max(document.documentElement.scrollHeight-innerHeight,1);
+ line('progress',Math.min(100,Math.max(0,y*100/max)));
+ let id='';
+ for(const p of points)if(p.getBoundingClientRect().top<Math.min(145,innerHeight*.32))id=p.id;
+ if(y>=max-3)id=points[points.length-1].id;
+ if(last!==id){
+  last=id;
+  const key=id.replace(/[0-9]/g,'');
+  for(const a of navs){if(a.dataset.volume===key)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+  all('.sidenav details').forEach(d=>d.open=d.dataset.for===(key||'first'));
+  for(const a of links){if(a.hash==='#'+id){a.setAttribute('aria-current','location');
+    const aside=a.closest('.sidenav'),ar=aside.getBoundingClientRect(),r=a.getBoundingClientRect();
+    if(r.bottom>ar.bottom-28)aside.scrollTop+=r.bottom-ar.bottom+56;
+    else if(r.top<ar.top+25)aside.scrollTop-=ar.top-r.top+55;
+  }else a.removeAttribute('aria-current')}
+ }
+ waiting=false;
+}
+function queue(){if(!waiting){waiting=true;requestAnimationFrame(update)}}
+window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);window.addEventListener('load',queue);update();
+})();
+</script>
+</body></html>

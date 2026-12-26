@@ -1,0 +1,5 @@
+{
+    "name":"Expedition.MapPilot.Play",
+    "references":["Expedition.Contracts","Expedition.Domain","Expedition.Infrastructure","Expedition.Application","Expedition.Alternate","UnityEngine.UI"],
+    "optionalUnityReferences":["TestAssemblies"]
+}

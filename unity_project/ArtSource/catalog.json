@@ -1,0 +1,107 @@
+[
+  {
+    "id": "H3D-SHELL",
+    "name": "医院、通道、双扇门及集合室",
+    "source": "Assets/Scripts/View/Original/Runtime/HospitalShell.cs",
+    "revision": 4,
+    "origin": "项目自制"
+  },
+  {
+    "id": "H3D-FIG",
+    "name": "队员、护送者、待救者、感染者及第一人称装备",
+    "source": "Assets/Scripts/View/Original/Runtime/HospitalFigures.cs",
+    "revision": 5,
+    "origin": "项目自制"
+  },
+  {
+    "id": "H3D-SURFACE",
+    "name": "Forward 顶点色与枪火",
+    "source": "Assets/Scripts/View/Original/Resources/Expedition/HospitalInterior.shader",
+    "revision": 5,
+    "origin": "项目自制"
+  },
+  {
+    "id": "HospitalSupplies-Case",
+    "name": "医疗包",
+    "source": "Assets/Scripts/View/Original/Runtime/HospitalSupplies.cs",
+    "revision": 3,
+    "origin": "项目自制"
+  },
+  {
+    "id": "HospitalSupplies-Vial",
+    "name": "抑制剂",
+    "source": "Assets/Scripts/View/Original/Runtime/HospitalSupplies.cs",
+    "revision": 3,
+    "origin": "项目自制"
+  },
+  {
+    "id": "HospitalSupplies-Station",
+    "name": "急救站",
+    "source": "Assets/Scripts/View/Original/Runtime/HospitalSupplies.cs",
+    "revision": 3,
+    "origin": "项目自制"
+  },
+  {
+    "id": "HospitalSupplies-Chart",
+    "name": "病历夹",
+    "source": "Assets/Scripts/View/Original/Runtime/HospitalSupplies.cs",
+    "revision": 3,
+    "origin": "项目自制"
+  },
+  {
+    "id": "HospitalSupplies-Wrapper",
+    "name": "空包装",
+    "source": "Assets/Scripts/View/Original/Runtime/HospitalSupplies.cs",
+    "revision": 3,
+    "origin": "项目自制"
+  },
+  {
+    "id": "HospitalSupplies-Cache",
+    "name": "补给箱",
+    "source": "Assets/Scripts/View/Original/Runtime/HospitalSupplies.cs",
+    "revision": 3,
+    "origin": "项目自制"
+  },
+  {
+    "id": "H3D-RIG",
+    "name": "透视相机及网格复用",
+    "source": "Assets/Scripts/View/Original/Runtime/HospitalStageRig.cs",
+    "revision": 5,
+    "origin": "项目自制"
+  },
+  {
+    "id": "UI-05",
+    "name": "隔离警示",
+    "source": "ArtSource/UI/README.md",
+    "revision": 2,
+    "origin": "项目自制"
+  },
+  {
+    "id": "SFX-shot",
+    "name": "shot",
+    "source": "Assets/Art/Audio/Hospital/shot.wav",
+    "revision": 1,
+    "origin": "项目自制"
+  },
+  {
+    "id": "SFX-strike",
+    "name": "strike",
+    "source": "Assets/Art/Audio/Hospital/strike.wav",
+    "revision": 1,
+    "origin": "项目自制"
+  },
+  {
+    "id": "SFX-block",
+    "name": "block",
+    "source": "Assets/Art/Audio/Hospital/block.wav",
+    "revision": 1,
+    "origin": "项目自制"
+  },
+  {
+    "id": "SFX-dodge",
+    "name": "dodge",
+    "source": "Assets/Art/Audio/Hospital/dodge.wav",
+    "revision": 1,
+    "origin": "项目自制"
+  }
+]

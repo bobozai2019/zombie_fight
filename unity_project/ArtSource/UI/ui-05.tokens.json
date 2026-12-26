@@ -1,0 +1,274 @@
+{
+  "version": "2.0.0",
+  "style": "05",
+  "name": "隔离警示",
+  "scope": "游戏内全局 UI",
+  "reference": "Source/ui-05-reference.png",
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "screenMatchMode": "Expand",
+    "origin": "top-left",
+    "snap": 2,
+    "spacing": [
+      2,
+      4,
+      8,
+      12,
+      16,
+      24,
+      32
+    ]
+  },
+  "color": {
+    "ink": "#181923",
+    "panel": "#272A3B",
+    "rim": "#797170",
+    "text": "#FFF4D3",
+    "accent": "#FFCA4B",
+    "health": "#F16A4A",
+    "keyText": "#171C1E",
+    "muted": "#C3C1B9",
+    "raised": "#393D51",
+    "hover": "#FFDB79",
+    "pressed": "#EAA932",
+    "disabled": "#343748",
+    "disabledText": "#A6A7B2",
+    "ally": "#90E5D0",
+    "hostile": "#FF9E82",
+    "intent": "#FF5151"
+  },
+  "specimen": {
+    "unit": "source-pixel",
+    "rect": "x,y,width,height",
+    "size": [
+      274,
+      106
+    ],
+    "cut": 3,
+    "stroke": 1,
+    "shadowOffset": [
+      2,
+      3
+    ],
+    "stripe": {
+      "firstX": 10,
+      "y": 2,
+      "height": 5,
+      "run": 6,
+      "period": 12,
+      "rowShiftX": -1
+    },
+    "foot": [
+      4,
+      102,
+      266,
+      2
+    ],
+    "portrait": [
+      12,
+      10,
+      46,
+      46
+    ],
+    "face": [
+      15,
+      13,
+      40,
+      40
+    ],
+    "nameAt": [
+      66,
+      19
+    ],
+    "idAt": [
+      121,
+      20
+    ],
+    "hpAt": [
+      192,
+      19
+    ],
+    "digitsAt": [
+      209,
+      14
+    ],
+    "health": [
+      66,
+      32,
+      192,
+      12
+    ],
+    "aux": [
+      66,
+      47,
+      147,
+      6
+    ],
+    "meterInset": 2,
+    "segments": 10,
+    "slotFirst": [
+      14,
+      64,
+      32,
+      31
+    ],
+    "slotStep": 36,
+    "corner": {
+      "outset": 1,
+      "arm": 7,
+      "stroke": 2
+    },
+    "icon": [
+      22,
+      20
+    ],
+    "primary": [
+      163,
+      65,
+      96,
+      29
+    ],
+    "primaryCut": 5
+  },
+  "ui": {
+    "unit": "canvas-pixel",
+    "detailScale": 2,
+    "frame": {
+      "cut": 6,
+      "stroke": 2,
+      "slice": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "stripeHeight": 10,
+      "stripePeriod": 24,
+      "footHeight": 4
+    },
+    "button": {
+      "min": [
+        88,
+        44
+      ],
+      "regular": [
+        112,
+        48
+      ],
+      "cut": 8,
+      "slice": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "gap": 8,
+      "pressY": 2
+    },
+    "slot": {
+      "size": [
+        64,
+        62
+      ],
+      "step": 72,
+      "icon": [
+        44,
+        40
+      ],
+      "corner": [
+        14,
+        4
+      ],
+      "outset": 2
+    },
+    "text": {
+      "title": [
+        24,
+        32
+      ],
+      "action": [
+        20,
+        28
+      ],
+      "body": [
+        18,
+        26
+      ],
+      "caption": [
+        16,
+        22
+      ],
+      "badge": [
+        14,
+        18
+      ]
+    },
+    "tooltip": {
+      "width": [
+        240,
+        360
+      ],
+      "padding": 12,
+      "gap": 16,
+      "safe": 16
+    },
+    "motionMs": {
+      "hover": 80,
+      "press": 0,
+      "release": 80,
+      "tooltipDelay": 240,
+      "popup": 120
+    }
+  },
+  "battle": {
+    "header": [
+      0,
+      0,
+      1280,
+      74
+    ],
+    "order": [
+      0,
+      74,
+      1280,
+      52
+    ],
+    "enemies": [
+      0,
+      126,
+      1280,
+      54
+    ],
+    "field": [
+      0,
+      180,
+      960,
+      444
+    ],
+    "expanded": [
+      0,
+      180,
+      1280,
+      444
+    ],
+    "actions": [
+      960,
+      180,
+      320,
+      444
+    ],
+    "escortsOrMessage": [
+      0,
+      624,
+      1280,
+      36
+    ],
+    "squad": [
+      0,
+      660,
+      1280,
+      57
+    ]
+  }
+}

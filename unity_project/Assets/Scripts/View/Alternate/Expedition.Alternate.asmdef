@@ -1,0 +1,5 @@
+{
+    "name": "Expedition.Alternate",
+    "autoReferenced": false,
+    "references": ["Expedition.Contracts", "UnityEngine.UI"]
+}

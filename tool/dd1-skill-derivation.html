@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>暗黑地牢 1 · 战斗技能公式与逐招推导</title>
+<style>
+:root{--ink:#202e2c;--teal:#135b52;--line:#dce1da;--dark:#103d37;--red:#903b29;--mute:#506760;--bg:#f4f4ee}
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}main{max-width:1510px;margin:auto;padding:0 22px 60px}header{border-top:4px solid var(--teal);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0}h1,h2,h3,p{margin:0 0 8px}h1{font-size:23px;letter-spacing:1px;margin:0}h2{font-size:21px}h3{font-size:17px;color:var(--dark);margin-top:16px}p:last-child{margin-bottom:0}a,b,strong{color:var(--teal)}a{text-underline-offset:3px}small,.small,footer{color:var(--mute);font-size:13px}
+button,input,select{color:var(--ink);background:white;font:inherit;border:1px solid #cbd4ce;border-radius:6px;padding:5px 10px;max-width:100%}input{min-width:0}button,select,summary{cursor:pointer}button:hover,a:hover,summary:hover{color:var(--red)}button:focus-visible{outline:3px solid #b3793f}button.on,nav .on{background:var(--teal);color:white;border-color:var(--teal)}nav,.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.bar{margin:10px 0}.navline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}nav button{font-size:14px}
+#work{display:grid;grid-template-columns:410px minmax(0,1fr);gap:16px;align-items:start}aside,article{background:white;border:1px solid var(--line);border-radius:10px;min-width:0}aside{position:sticky;top:12px;overflow:hidden}article{padding:18px 22px;margin-bottom:14px;overflow-wrap:anywhere}aside .bar{padding:0 12px}aside input{flex:1}aside select{width:112px}aside small{display:block;padding:4px 12px 10px}
+.scroll{overflow:auto;max-width:100%}#menu{max-height:calc(100vh - 156px);overscroll-behavior:contain}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:6px 9px;border-bottom:1px solid #ebeee8}td:first-child,th:first-child{text-align:left}th{font-weight:normal;color:var(--mute);background:#f2f5f1;font-size:13px}tbody tr:hover{background:#faf8f1}tr:last-child td{border:0}
+#menu th,#menu td{padding:0 3px;font-size:13px}#menu td:first-child,#menu th:first-child{padding-left:12px}#menu th{position:sticky;top:0;z-index:1;padding:7px 4px}#menu .group td{padding:6px 12px;background:#e3eeea;color:#22493f;font-weight:bold}#menu button{padding:5px 3px;width:100%;text-align:right;font-size:13px;border:none;background:transparent}#menu .active{background:#e6f2ec}#menu button.on{background:var(--teal);color:white}#menu td:first-child button{text-align:left}#menu .active td:first-child{font-weight:bold}
+.score{font-size:30px;color:var(--teal);font-weight:700;line-height:1.2}.score small{font-weight:400}.formula,pre{background:#eef5f1;border-radius:6px;padding:11px 14px;margin:9px 0;line-height:1.85;overflow-wrap:anywhere;white-space:pre-wrap}.formula{color:#173e36}.calc{font:14px/1.8 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere;white-space:normal}.bad{color:var(--red)}.warn{font-size:13px;background:#fcf2e3;color:#79472b;border-left:3px solid #b16a35;padding:8px 12px;margin:12px 0 0}
+details{border-top:1px solid var(--line);padding:9px 0}summary{font-weight:600;color:var(--teal)}details[open] summary{margin-bottom:8px}button.txt{background:transparent;border:0;padding:0;color:var(--teal);text-decoration:underline;text-underline-offset:3px}button.txt:hover{color:var(--red)}.subtle{padding:8px 0;color:var(--mute)}.step{border-top:1px solid var(--line);padding:8px 0}.step:first-child{border-top:none}.n{font:12px/1.5 Consolas,monospace;color:var(--mute);margin-right:6px}
+#enemyGrid{max-height:330px}#enemyGrid thead th{position:sticky;top:0}.hilite{background:#e3efea}.nowrap{white-space:nowrap}.intro{max-width:950px}.wide{display:grid;grid-template-columns:1fr 1fr;gap:14px}.wide>article{margin:0}.tags{margin:8px 0;color:var(--mute)}footer{margin-top:18px}pre{font:13px/1.65 Consolas,monospace;background:#f6f6f1}
+[hidden]{display:none!important}
+@media(max-width:1080px){#work{grid-template-columns:354px minmax(0,1fr);gap:10px}#menu button{font-size:12px}#menu td{padding:0 1px}#menu td:first-child{padding-left:5px}article{padding:14px}}
+@media(max-width:890px){main{padding:0 10px 32px}#work,.wide{display:block}aside{position:static;margin-bottom:12px}#menu{max-height:228px}#menu button{font-size:13px}header{padding:11px 0}h1{font-size:20px}nav button{font-size:13px;padding:5px 7px}.wide>article{margin:10px 0}}
+@media(max-width:460px){main{padding:0 7px 24px}article{padding:12px}body,.calc{font-size:14px}h2{font-size:18px}#menu button{font-size:12px;padding:6px 1px}#menu th{font-size:12px}.formula{padding:9px}td,th{padding:6px}#menu td:first-child{white-space:normal;min-width:63px}aside .bar{padding:0 7px}}
+@media print{header nav,aside,.noPrint,footer{display:none}#work,.wide{display:block}main{padding:0}body{background:white;font-size:10pt}article{border:0;padding:0}table{font-size:9pt}td,th{padding:3px}tr,.formula{break-inside:avoid}.scroll{overflow:visible}}
+.skillTip{margin:14px 0;background:#f2f8f4;border:1px solid #d2e3db;border-left:4px solid var(--teal);border-radius:6px;padding:12px 16px;break-inside:avoid;overflow-wrap:anywhere}
+.skillTip .navline{gap:2px 10px}.effectText{font-size:16px;line-height:1.8;margin:6px 0 10px;color:var(--dark)}
+.skillFacts,.skillLimit{display:flex;gap:0 20px;flex-wrap:wrap;font-size:14px;color:#36544b}
+.effectText+.skillFacts{border-top:1px solid #d2e3db;padding-top:7px}.skillLimit{color:var(--red);margin-top:4px}
+</style></head><body><main>
+<header><div><h1>暗黑地牢 1 · 战斗技能推导</h1><small>20 个职业　/　140 项技能　/　700 个评分　/　眩晕按一次标准行动 100 分计</small></div>
+<nav id="nav"><button data-tab="work">逐招推导</button><button data-tab="eqs">全部公式</button><button data-tab="rates">效果单价</button><button data-tab="inputs">样本与参数</button></nav></header>
+<div id="work">
+<aside><div class="bar"><input id="search" placeholder="搜技能、职业或效果" aria-label="查技能"><select id="hero" aria-label="职业"></select><button id="clear">重置</button></div>
+<div class="scroll" id="menu"></div><small id="count"></small></aside>
+<div id="study"><article id="total"></article><div id="act"></div></div>
+</div>
+<article hidden id="eqs"></article><article hidden id="rates"></article><article hidden id="inputs"></article>
+<footer>技能说明依据<a href="暗黑地牢1英雄图鉴.html">英雄图鉴</a>的各级面板整理，基础概率未扣除抗性。评分为研究用估值，非实战日志。　<a href="暗黑地牢1技能强度简报.html">现行简报</a>　·　<a href="../../tool/dd1-skill-derivation.py">推导生成器</a></footer>
+</main>
+<script type="application/json" id="data">@DATA@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),D=JSON.parse($('data').textContent),{meta,cases,enemy,ctx}=D
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const fixed=(x,n=2)=>Math.abs(x)<.5*10**(-n)?(0).toFixed(n):x.toFixed(n)
+const f=(x,n=6)=>typeof x==='number'?String(+fixed(x,n)):Array.isArray(x)?'['+x.map(y=>f(y,n)).join(', ')+']':String(x)
+const sum=a=>a.reduce((s,x)=>s+x,0),dot=(a,b)=>sum(a.map((x,i)=>x*b[i])),percent=x=>f(x*100,3)+'%'
+const formula=s=>'<div class="formula calc">'+s+'</div>',note=s=>'<p class="small">'+s+'</p>',warn=s=>'<div class="warn">'+s+'</div>'
+const det=(label,body,open=false)=>'<details'+(open?' open':'')+'><summary>'+label+'</summary>'+body+'</details>'
+const table=(head,list)=>'<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+list.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const link=(key,val,txt)=>'<button class="txt" data-'+key+'="'+val+'">'+txt+'</button>'
+const btn=(key,val,txt,on)=>'<button data-'+key+'="'+val+'" class="'+(on?'on':'')+'">'+txt+'</button>'
+const pos=x=>x<0?'('+f(x)+')':f(x), ink=x=>'<b class="'+(x<0?'bad':'')+'">'+fixed(x,4)+'</b>'
+const ks=o=>Object.keys(o.steps).map(Number),price=k=>D.unit[k],ename=k=>meta[k][2],id=key=>meta.findIndex(m=>m[0]===key)
+const ws=cases.map(c=>c[1]), weighted=(x,j)=>x.q[j]*ws[j],unitScore=(x,j)=>sum(ks(x).map(k=>x.steps[k][4][j]*price(k)))
+const totalByScene=x=>sum(cases.map((_,j)=>weighted(x,j)*unitScore(x,j)))/dot(ws,x.q)
+let state={i:23,l:4,a:0,j:0,k:7,e:0},tab='work',serial=0,liveData=null
+const skill=()=>D.rows[state.l][D.groups[state.i][state.a]]
+const label=i=>D.names[i].join(' · ')
+function renderMenu(){
+ const q=$('search').value.trim().toLowerCase(),h=$('hero').value
+ let n=0,last='',str=''
+ for(let i=0;i<140;i++){
+  const [hero,name]=D.names[i]
+  if(h&&hero!==h) continue
+  if(q&&!(label(i)+' '+effectIndex[i]+' '+D.groups[i].map(k=>ks(D.rows[4][k]).map(ename).join(' ')).join(' ')+' '+D.rows[4][D.groups[i][0]].rec[14]).toLowerCase().includes(q))continue
+  n++
+  if(last!==hero){str+='<tr class="group"><td colspan="6">'+hero+'</td></tr>';last=hero}
+  str+='<tr id="s'+i+'" class="'+(i===state.i?'active':'')+'"><td>'+btn('pick',i+'-'+state.l,name,false)+'</td>'+D.scores.map((ss,j)=>'<td>'+btn('pick',i+'-'+j,fixed(ss[i]),state.i===i&&state.l===j)+'</td>').join('')+'</tr>'
+ }
+ $('menu').innerHTML='<table><thead><tr><th>技能</th>'+[1,2,3,4,5].map(l=>'<th>'+l+' 级</th>').join('')+'</tr></thead><tbody>'+str+'</tbody></table>'
+ $('count').textContent=n+' 项技能 · 点击任意分数查看代入过程'
+}
+// 说明与评分各自读取同一行面板。a、b 分别为目标和自身的效果参数，正负方向写在文案中。
+const skillTexts = {
+ "惩戒": "攻击一名敌人，对邪秽敌人的伤害提高 a0%。",
+ "热诚控诉": "同时攻击敌方第 1、2 位，对每个目标造成基础伤害的 dmg%。",
+ "晕眩击": "攻击一名敌人并尝试将其眩晕，基础概率为 a0%。",
+ "信仰壁障": "火把亮度增加 a0 点。本场战斗中，标记自身并提高 b0% 防御。",
+ "战斗治疗": "为一名己方英雄恢复 hp 点生命。",
+ "圣矛": "自身前进 b0 格，攻击一名敌人。对邪秽敌人的伤害提高 a0%。",
+ "激励呐喊": "为一名己方英雄恢复 hp 点生命，减少 a0 点压力，并使火把亮度增加 a1 点。",
+ "邪恶切割": "近身斩击一名敌人，造成基础伤害的 dmg%。",
+ "手枪射击": "射击一名敌人。若目标已被标记，伤害提高 a0%。",
+ "抵近射击": "射击最前方的敌人，尝试将其击退 a0 格（基础概率 a1%）。自身后退 b0 格。",
+ "霰弹轰扫": "同时攻击敌方前 3 位，使目标被暴击的概率提高 a0%（基础概率 a1%，持续 a2 回合）。",
+ "追踪射击": "无视并解除目标的潜行。本场战斗中，自身命中提高 b0，暴击率提高 b1%，伤害提高 b2%。",
+ "决斗突刺": "前进 b0 格攻击一名敌人，开启反击 b1 回合。反击伤害修正为 −b2%rip。",
+ "切开血管": "攻击一名敌人，施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。使其流血抗性降低 a3%（基础概率 a4%），速度降低 a5（基础概率 a6%），持续 a7 回合。",
+ "锤击": "攻击一名敌人，对邪秽敌人的伤害提高 a0%。",
+ "审判": "远程攻击一名敌人。命中后，自身恢复 b0 点生命。",
+ "炫目圣光": "攻击一名敌人并尝试将其眩晕（基础概率 a1%）。火把亮度增加 a0 点。",
+ "神圣恩惠": "为一名己方英雄恢复 hp 点生命。",
+ "神圣抚慰": "为全队每名英雄恢复 hp 点生命。",
+ "强光": "无视并解除目标的潜行，使其闪避降低 a1（基础概率 a2%，持续 a3 回合）。火把亮度增加 a0 点。",
+ "圣光之手": "攻击一名敌人，对邪秽敌人的伤害提高 a0%。自身命中提高 b0，伤害提高 b1%，持续 b2 回合。",
+ "瘟毒炸裂": "对一名敌人施加腐蚀（基础概率 a0%，每回合 a1 点，持续 a2 回合），并使其命中降低 a3（基础概率 a4%，持续 a5 回合）。",
+ "瘟疫手雷": "同时攻击敌方第 3、4 位，分别施加腐蚀（基础概率 a0%，每回合 a1 点，持续 a2 回合）。",
+ "致盲气体": "尝试同时眩晕敌方第 3、4 位。每个目标单独判定，基础眩晕概率为 a0%。",
+ "放血": "切开一名敌人的伤口，施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。",
+ "战地医疗": "为一名己方英雄恢复 hp 点生命，同时清除目标和自身的腐蚀与流血。",
+ "壮胆药雾": "使一名己方英雄的伤害提高 a0%、速度提高 a1，持续至本场战斗结束。",
+ "迷惑冲击": "打乱一名敌人的位置（基础概率 a0%），尝试将其眩晕（基础概率 a1%），并清除全部尸体。",
+ "变身_人形": "变为兽形，恢复 b6 点生命。速度提高 b0，持续 b1 回合。腐蚀抗性提高 b2%，持续 b3 回合。伤害提高 b4%，持续 b5 回合。其他队友各增加 a0 点压力。兽形每次行动开始时，自身增加 b7 点压力。",
+ "锁链": "用锁链攻击一名敌人并尝试将其眩晕，基础概率为 a0%。",
+ "恶兽胆汁": "同时攻击敌方第 2、3 位，施加腐蚀（基础概率 a0%，每回合 a1 点，持续 a2 回合），并使腐蚀抗性降低 a3%（基础概率 a4%，持续 a5 回合）。",
+ "赎罪": "自身恢复 hp 点生命，减少 b0 点压力。",
+ "变身_兽形": "变回人形，其他队友各减少 a0 点压力。slow",
+ "撕扯": "同时攻击敌方第 1、2 位。接下来 b1 回合内，「撕扯」的伤害提高 b0%。",
+ "狂暴": "以兽形猛击一名敌人，造成基础伤害的 dmg%。",
+ "冲撞": "前进 b0 格，尝试将敌人击退 a0 格（基础概率 a1%）。目标闪避降低 a2（基础概率 a3%，持续 a4 回合），速度降低 a5（基础概率 a6%，持续 a7 回合）。",
+ "紧张戳击": "近身刺击一名敌人，造成基础伤害的 dmg%。",
+ "溃烂蒸汽": "对一名敌人施加腐蚀（基础概率 a0%，每回合 a1 点，持续 a2 回合），降低其腐蚀抗性 a3%（基础概率 a4%，持续 a5 回合）。",
+ "卧倒！": "后退 b0 格。自身施加腐蚀的概率提高 b1%，闪避提高 b2，速度提高 b3，持续 b4 回合。",
+ "闪光粉末": "无视并解除目标的潜行，使其命中降低 a0（基础概率 a1%，持续 a2 回合）。",
+ "强健蒸汽": "为一名己方英雄恢复 hp 点生命，使其流血抗性提高 a0%、腐蚀抗性提高 a1%，持续 a2 回合。",
+ "提神蒸汽": "全队闪避提高 a0，持续 a1 回合。",
+ "保护我": "指定一名队友守护施术者 a5 回合，并标记该队友 a4 回合。该队友闪避提高 a0，持续 a1 回合，防御提高 a2%，持续 a3 回合。",
+ "狙击": "射击一名敌人。若目标已被标记，伤害提高 a0%，暴击率提高 a1%。",
+ "压制射击": "同时攻击敌方第 3、4 位，降低目标 a0 命中（基础概率 a1%）和 a2% 暴击率（基础概率 a3%），持续 a4 回合。",
+ "狙击印记": "标记一名敌人 a0 回合，并使其闪避降低 a1（基础概率 a2%，持续 a3 回合）。",
+ "绊索": "同时攻击敌方第 1、2 位，尝试将目标各击退 a0 格，基础概率为 a1%。",
+ "盲射": "随机射击一名敌人。自身速度提高 b0，持续 b1 回合。",
+ "战场包扎": "为一名己方英雄恢复 hp 点生命，使其受到的治疗量提高 a0%，持续 a1 回合。",
+ "照明弹": "无视并解除敌方全体的潜行，火把亮度增加 a0 点。解除其他队友的眩晕和标记，每人有 a2% 概率减少 a1 点压力。",
+ "收集赏金": "攻击一名敌人。对标记目标伤害提高 a0%，对人类伤害提高 a1%。",
+ "死亡标记": "标记一名敌人 a0 回合，降低其 a1% 防御（基础概率 a2%，持续 a3 回合）。自身速度提高 b0，持续 b1 回合。",
+ "靠近点！": "攻击一名后排敌人，标记目标 a0 回合，并尝试将其拉近 a1 格（基础概率 a2%）。",
+ "上勾拳": "攻击一名敌人，尝试将其击退 a0 格（基础概率 a1%）并眩晕（基础概率 a2%）。",
+ "闪光弹": "尝试眩晕一名敌人（基础概率 a0%），并打乱其位置（基础概率 a1%）。",
+ "了结一击": "攻击一名敌人。若目标已被眩晕，伤害提高 a0%。",
+ "绳钩切削": "对一名后排敌人施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。目标受到的伤害提高 a3%（基础概率 a4%），速度降低 a5（基础概率 a6%），持续 a7 回合。",
+ "劈头盖脸": "用镐攻击一名敌人，无视其防御。",
+ "突刺": "前进 b0 格，刺击一名敌人。若目标已腐蚀，伤害提高 a0%。",
+ "闪光匕首": "同时攻击敌方第 2、3 位，使目标的流血抗性降低 a0%（基础概率 a1%，持续 a2 回合）。",
+ "影遁": "后退 b0 格并潜行 b1 回合。自身伤害提高 b2%（b3 回合），暴击率提高 b4%（b5 回合），闪避提高 b6（b7 回合）。",
+ "投掷匕首": "向一名敌人投掷匕首。对标记目标伤害提高 a0%，对腐蚀目标伤害提高 a1%。自身命中提高 b0，持续 b1 回合。",
+ "毒镖": "对一名敌人施加腐蚀（基础概率 a0%，每回合 a1 点，持续 a2 回合），并降低其 a3% 腐蚀抗性（基础概率 a4%，持续 a5 回合）。",
+ "敏捷药剂": "清除自身的腐蚀和流血。本场战斗中，闪避提高 b0，速度提高 b1。",
+ "邪恶劈砍": "近身劈砍一名敌人，造成基础伤害的 dmg%。",
+ "钢铁天鹅": "直接攻击敌方第 4 位，造成基础伤害的 dmg%。",
+ "野蛮咆哮！": "尝试同时眩晕敌方第 1、2 位，每个目标的基础眩晕概率为 a0%。自身伤害降低 b0%，速度降低 b1，持续 b2 回合。",
+ "血如泉涌": "攻击一名敌人并施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。",
+ "突破": "前进 b0 格，同时攻击敌方前 3 位。自身伤害降低 b1%，速度降低 b2，持续 b3 回合。",
+ "腺素飙升": "自身恢复 hp 点生命，清除腐蚀和流血。命中提高 b0，伤害提高 b1%，持续 b2 回合。",
+ "血溅三尺": "攻击敌方最前排，施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。自身伤害降低 b0%，速度降低 b1，持续 b2 回合。",
+ "猎犬冲刺": "猎犬扑向一名敌人，施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。对野兽伤害提高 a3%，对标记目标伤害提高 a4%。",
+ "猎犬骚扰": "猎犬攻击敌方全体，分别施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。",
+ "标记口哨": "标记一名敌人 a0 回合，使其防御降低 a1%（基础概率 a2%，持续 a3 回合）。",
+ "振奋吠嚎": "全队每名英雄各有 a1% 基础概率减少 a0 点压力。",
+ "猎犬守护": "守护一名队友 a0 回合。自身闪避提高 b0，持续 b1 回合。",
+ "舔舐伤口": "自身恢复 hp 点生命。",
+ "棍闷": "用短棍攻击一名敌人并尝试将其眩晕，基础概率为 a0%。",
+ "匕首刺击": "前进 b0 格，刺击一名敌人，无视守护。「谢幕」伤害提高 b1%，持续 b2 回合。",
+ "收割": "同时攻击敌方第 2、3 位，施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。「谢幕」伤害提高 b0%，持续 b1 回合。",
+ "谢幕": "重击一名敌人并后退 b0 格。本场战斗剩余时间内，自身闪避降低 b1，速度降低 b2，受到的压力提高 b3%。",
+ "独奏": "前进 b0 格并标记自己 b1 回合。自身闪避提高 b2（b3 回合）。「谢幕」伤害提高 b4%（b5 回合），暴击率提高 b6%（b7 回合）。",
+ "切割": "攻击一名敌人并施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。「谢幕」伤害提高 b0%，持续 b1 回合。",
+ "战歌": "全队命中提高 a0，暴击率提高 a1%，速度提高 a2，持续 a3 回合。「谢幕」伤害提高 b0%（b1 回合），暴击率提高 b2%（b3 回合）。",
+ "鼓舞乐章": "为一名己方英雄减少 a0 点压力，并使其受到的压力降低 a1%，持续 a2 回合。「谢幕」伤害提高 b0%（b1 回合），暴击率提高 b2%（b3 回合）。",
+ "挥砍": "挥剑劈砍一名前排敌人，造成基础伤害的 dmg%。",
+ "斩劈": "同时斩击敌方第 1、2 位，对每个目标造成基础伤害的 dmg%。",
+ "净化": "攻击敌方最前排，尝试将其击退 a0 格（基础概率 a1%），清除全部尸体。自身命中提高 b0，持续 b1 回合。",
+ "复仇": "本场战斗中，自身命中提高 b0，伤害提高 b1%，暴击率提高 b2%。同时闪避降低 b3，受到的伤害提高 b4%。",
+ "抵挡": "本场战斗中，标记自己，防御提高 b0%，腐蚀、流血、减益和位移抗性各提高 b1%。",
+ "肃穆": "自身恢复 hp 点生命，减少 b0 点压力。",
+ "威吓": "无视并解除目标的潜行。使其伤害降低 a0%（基础概率 a1%），速度降低 a2（基础概率 a3%），持续 a4 回合。标记自己，自身速度提高 b0，持续 b1 回合。",
+ "粉碎": "用钝器猛击一名敌人，造成基础伤害的 dmg%。",
+ "盾击": "前进 b0 格，用盾牌攻击一名敌人，尝试将其击退 a0 格（基础概率 a1%）并眩晕（基础概率 a2%）。",
+ "怒吼": "使敌方全体闪避降低 a0（基础概率 a1%）、速度降低 a2（基础概率 a3%）。目标处于标记状态时，被暴击率提高 a4%（基础概率 a5%）。以上效果持续 a6 回合。",
+ "保护": "守护一名队友 a0 回合。自身防御提高 b0%，持续 b1 回合。",
+ "报复": "攻击一名敌人，标记自己 b0 回合并开启反击 b1 回合。反击伤害修正为 −b2%rip。",
+ "指挥": "全队命中提高 a0，暴击率提高 a1%。受到守护时，伤害额外提高 a2%。持续 a3 回合。",
+ "支援": "本场战斗中，全队闪避提高 a0，受到的压力降低 a2%。",
+ "献祭刺击": "刺击一名敌人，对异魔的伤害提高 a0%。",
+ "深渊炮击": "同时攻击敌方第 3、4 位，对异魔的伤害提高 a0%。",
+ "虚弱诅咒": "攻击一名敌人，使其伤害降低 a0%（基础概率 a1%），防御降低 a2%（基础概率 a3%），持续 a4 回合。",
+ "命运重构": "为一名己方英雄恢复 hp 点生命，也可能使其流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。",
+ "弱点术式": "标记一名敌人 a0 回合，使其闪避降低 a1（基础概率 a2%，持续 a3 回合）。",
+ "深渊之手": "攻击一名敌人并尝试将其眩晕（基础概率 a1%）。火把亮度减少 a0 点。",
+ "恶魔牵引": "攻击一名后排敌人，尝试将其拉近 a0 格（基础概率 a1%），清除全部尸体。",
+ "责罚": "攻击一名敌人并施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合），降低其 a3% 流血抗性（基础概率 a4%，持续 a5 回合）。",
+ "伤痛之雨": "同时攻击敌方第 3、4 位，施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合），降低目标 a3% 流血抗性（基础概率 a4%，持续 a5 回合）。",
+ "除血": "攻击一名敌人并施加流血（基础概率 a0%，每回合 a1 点，持续 a2 回合）。自身回复最大生命的 b0%。接下来 b4 回合，施疗效果降低 b1%，受治疗量降低 b2%，速度降低 b3。",
+ "授教": "为一名队友持续治疗，hp。自身可能流血（基础概率 b0%，每回合 b1 点，持续 b2 回合）。",
+ "偿赎": "为一名队友恢复相当于其最大生命 hp 的生命值。自身恢复最大生命的 b0%。接下来 b4 回合，施疗效果降低 b1%，受治疗量降低 b2%，速度降低 b3。",
+ "忍耐": "使一名队友减少 a0 点压力，自身增加 b0 点压力。自身速度提高 b1，持续 b2 回合。",
+ "受难": "清除一名队友的标记，将其腐蚀和流血转移到自己身上。标记自己 b0 回合。自身受到的压力降低 b1%（b2 回合），死门抗性提高 b3%（b4 回合）。",
+ "扎透": "前进 b0 格，刺穿一名敌人，无视其防御。",
+ "伏袭": "前进 b0 格，无视并打破守护，使目标无法再被守护（基础概率 a0%，持续 a1 回合）。尝试将其拉近 a2 格（基础概率 a3%），降低其 a4 速度（基础概率 a5%，持续 a6 回合）。",
+ "蝰蛇之吻": "后退 b0 格，攻击一名敌人并施加腐蚀（基础概率 a0%，每回合 a1 点，持续 a2 回合）。",
+ "贯穿": "后退 b0 格，同时攻击敌方全体。poison",
+ "觅踪": "后退 b0 格，无视并解除目标的潜行。使其被暴击率提高 a0%（基础概率 a1%，持续 a2 回合），速度降低 a3（基础概率 a4%，持续 a5 回合）。",
+ "诱捕": "攻击一名敌人，对标记目标伤害提高 a0%。施加腐蚀（基础概率 a1%，每回合 a2 点，持续 a3 回合）。",
+ "毒蛇之舞": "前进 b0 格，获得 b1 次格挡。自身速度提高 b2，持续 b3 回合。",
+ "料敌机先_防御": "切换至进攻架势，开启反击 b0 回合。处于反击状态时，暴击率提高 b1%（b2 回合）。",
+ "一击命中": "攻击一名敌人并后退 b0 格。自身闪避提高 b1，直到下次成功闪避，最长持续 b2 回合。",
+ "佯攻": "使敌人攻击标记目标时的命中降低 a0（基础概率 a1%），并降低其 a2% 防御（基础概率 a3%），持续 a4 回合。标记自己 b0 回合，反击伤害提高 b1%，持续 b2 回合。",
+ "避实击虚": "攻击一名敌人后，自身后退 b0 格。自身速度提高 b1（b2 回合），命中提高 b3（b4 回合）。接下来 b5 回合可从任意位置攻击任意敌位。位于第 b7 位时，闪避提高 b6（b8 回合）。",
+ "料敌机先_进攻": "切换至防御架势，开启反击 b0 回合。处于反击状态时，闪避提高 b1（b2 回合）。",
+ "迅剑突刺": "前进 b0 格刺击一名敌人，标记自己 b1 回合。",
+ "赐死": "攻击一名敌人，无视其防御。对眩晕目标暴击率提高 a0%。击杀目标后获得 b0 次额外行动。",
+ "靴踢": "前进 b0 格，尝试将一名敌人眩晕（基础概率 a0%）并击退 a1 格（基础概率 a2%）。",
+ "灼热打击": "攻击一名敌人，施加 a0 层灼烧。若目标已在灼烧，伤害提高 a1%。",
+ "萤火": "对一名敌人施加 a0 层灼烧，使灼烧衰减降低 a1%（基础概率 a2%，持续 a3 回合）。火把亮度增加 a4 点。",
+ "逃匿": "后退 b0 格并潜行 b1 回合，停在第 b2、b3 位时无法潜行。潜行期间每回合恢复 b4 点生命，持续 b5 回合。",
+ "洗劫": "前进 b0 格，尝试将目标拉近 a0 格（基础概率 a1%），清除全部尸体。自身潜行时命中提高 b1。",
+ "炉光": "无视并解除敌方全体的潜行，火把亮度增加 a0 点。全队命中提高 b0，对灼烧目标的暴击率提高 b1%，持续 b2 回合。",
+ "烈焰缠绕": "施加 a0 层灼烧，火把亮度增加 a1 点。使目标所在位置起火 a2 回合。敌人在该位置开始行动、进入或经过该位置时，增加 a3 层灼烧。",
+ "殃及": "攻击一名正在灼烧的敌人及其身后的敌人，无视守护。每个目标身上每层灼烧使其受到的本次伤害提高 a0%。随后将主目标的灼烧转移给身后的敌人。",
+ "精准射击": "射击一名敌人。若目标已被标记，伤害提高 a0%，暴击率提高 a1%。",
+ "烟幕弹": "同时攻击敌方第 3、4 位，降低目标 a0 命中（基础概率 a1%）和 a2% 暴击率（基础概率 a3%），持续 a4 回合。",
+ "射击命令": "标记一名敌人 a0 回合，并使其闪避降低 a1（基础概率 a2%，持续 a3 回合）。",
+ "猎兽铅弹": "同时攻击敌方第 1、2 位，尝试将目标各击退 a0 格，基础概率为 a1%。",
+ "副手枪击": "随机射击一名敌人。自身速度提高 b0，持续 b1 回合。",
+ "包扎": "为一名己方英雄恢复 hp 点生命，使其受到的治疗量提高 a0%，持续 a1 回合。"
+}
+function describeEffect(x){
+ const rec=x.rec, text=skillTexts[rec[1]+'_'+rec[3]]||skillTexts[rec[1]]
+ const heal=rec[10].replace(/^(\d+)–\1$/,'$1').replace('%最大生命','%').replace(/每回合(\d+)点，持续(\d+)回合/,'每回合 $1 点，持续 $2 回合')
+ return text.replace('rip',x.b[3]?'，反击暴击率提高 b3%':'')
+  .replace('slow',x.b[0]?'自身速度降低 b0，持续 b1 回合。':'')
+  .replace('poison',x.a[0]?'对每个目标施加腐蚀（基础概率 a0%，每回合 a1 点，持续 a2 回合）。':'')
+  .replace('hp',heal).replace('dmg',f((1+rec[8])*100,2))
+  .replace(/([ab])(\d+)/g,(_,key,n)=>String(Math.abs(x[key][n])))
+}
+function targetLabel(t){
+ if(t==='自身')return t
+ if(t.startsWith('敌随机'))return '随机一名敌人'
+ if(t.includes('其身后'))return '敌方第 1 或 2 位及其身后一人'
+ if(t.startsWith('友群'))return '己方全体'
+ if(t.startsWith('友单'))return t.includes('他人')?'一名队友（不含自身）':'己方单体（含自身）'
+ if(t==='敌群1、2、3、4')return '敌方全体'
+ return '敌方第 '+t.slice(2)+' 位'+(t.startsWith('敌群')?'（群体）':t.includes('、')?'（单选）':'')
+}
+function skillDescription(x){
+ const r=x.rec, signed=v=>(v>0?'+':'')+percent(v)
+ const stats=[r[6],r[7]!==null?'基础命中 '+r[7]:'',
+  r[8]===-1?'无直接伤害（伤害修正 -100%）':r[8]!==null?'伤害修正 '+signed(r[8]):'',
+  r[9]!==null?'暴击修正 '+signed(r[9]):''].filter(Boolean)
+ const limit=r[13].replace(/(\d+)次\/战/,'每战 $1 次').replace('共每战','每战共').replace('每回合1次','每回合 1 次').replace('免费','不消耗行动').replace('生命≤40%','自身生命值 ≤ 40%')
+ return '<section class="skillTip"><div class="navline"><b>技能说明</b><small>'+
+  esc([r[14],r[2]+' 级',r[3]].filter(Boolean).join(' · '))+'</small></div>'+
+  '<p class="effectText">'+esc(describeEffect(x))+'</p>'+
+  '<div class="skillFacts"><span>施放位置　'+esc(r[4])+'</span><span>目标　'+esc(targetLabel(r[5]))+'</span></div>'+
+  '<div class="skillFacts">'+stats.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+
+  (limit?'<div class="skillLimit">使用限制　'+esc(limit)+'</div>':'')+'</section>'
+}
+const effectIndex=D.groups.map(group=>group.flatMap(k=>D.rows.map(row=>describeEffect(row[k]))).join(' '))
+const directControl=(x,k)=>x.control&&(k===id('stun')||k===id('move')&&x.control.move)
+function compareControl(x){
+ const d=x.control
+ if(!d)return ''
+ return '<h3>眩晕按标准行动计分</h3>'+formula('仅眩晕贡献　'+['学徒','老手','冠军'].map((t,j)=>t+' '+fixed(d.tiers[j])).join('　'))+
+ note('总分固定用冠军编队，另外两档仅对照眩晕收益。开局满血，无已有眩晕和复晕保护，假设目标本可行动。'+
+ '<a href="暗黑地牢1眩晕行动价值.html">查看三档、单控、双控与复晕保护</a>')
+}
+function controlGroups(x){
+ const teams=x.control.teams
+ const buckets=[1,2].map(n=>[n,teams.filter(t=>t[3].length===n)]).filter(([,a])=>a.length)
+ const groups=buckets.map(([n,a])=>[n,a.length,sum(a.map(t=>sum(t[3].map(y=>y[11]*price(id('stun'))+y[12]*price(id('move'))))))/a.length])
+ return '<article><h2>2　按命中范围复算</h2>'+note('按能选中的目标人数分组。每个可施放编队计一次，组均分已包含命中与抗性。')+
+ table(['目标数','编队数','占比','组均分'],groups.map(([n,count,avg])=>[n+' 人',count,percent(count/teams.length),f(avg)]))+
+ formula('单次分 = ('+groups.map(([,count,avg])=>count+' × '+f(avg)).join(' + ')+') ÷ '+teams.length+' ≈ <b>'+fixed(x.score)+' 分</b>')
+}
+function controlSummary(x,k){
+ const d=x.control, move=k===id('move'), vals=d.teams.map(t=>sum(t[3].map(z=>z[move?12:11])))
+ const rows=[1,2].map(count=>[count,vals.filter((_,j)=>d.teams[j][3].length===count)]).filter(([,v])=>v.length)
+ $('explain').innerHTML='<h2>3　按编队计算'+ename(k)+'</h2><div class="bar">'+ks(x).map(n=>btn('effect',n,ename(n),n===k)).join('')+'</div>'+
+ note('冠军常规编队共 229 条，当前可施放 '+vals.length+' 条。'+(x.area?'按实际占位逐只相加，同一只占两格只计一次。':'单体排除潜行目标，优先选眩晕期望最高者，同分选靠前者。')+' 可施放的编队等权，重复出现的编队保留。')+
+ formula(rules[meta[k][0]]+'<br>平均有效数量 = '+f(sum(vals))+' ÷ '+vals.length+' ≈ '+f(sum(vals)/vals.length)+'<br>贡献 = '+f(sum(vals)/vals.length)+' × '+f(price(k))+' ≈ <b>'+fixed(sum(vals)*price(k)/vals.length)+' 分</b>')+
+ table(['目标','编队数','平均有效数量','平均贡献'],rows.map(([count,v])=>[count+' 人',v.length,f(sum(v)/v.length),fixed(sum(v)*price(k)/v.length)]))+
+ det('展开全部编队与加总式',formula('('+vals.map(v=>f(v)).join(' + ')+') ÷ '+vals.length)+table(['编号','编队','有效数量'],d.teams.map(([no,zone,names],j)=>[no,esc(names),f(vals[j])])))
+}
+function controlExample(x,k){
+ const d=x.control, [acc,ch,crit,mod,lo,hi]=d.params
+ const elem=$('sample')
+ elem.innerHTML='<h2>4　逐只代入编队</h2><select id="teamChoice" aria-label="选择冠军编队">'+d.teams.map(([no,zone,names],j)=>'<option value="'+j+'">#'+no+'　'+esc(zone)+'　'+esc(names)+'</option>').join('')+'</select><div id="teamProof"></div>'
+ const picker=$('teamChoice')
+ const showTeam=()=>{
+  const targets=d.teams[+picker.value][3]
+  $('teamProof').innerHTML=targets.map(([name,slot,hp,ev,prot,res,h,live,lc,p,pc,st,mv,base,mr,dist,loss])=>{
+   const rate=(a,b,c)=>'限制(('+a+' − '+b+') ÷ 100) = '+f(c)
+   let text='命中 = 限制(('+acc+' + 5 − '+ev+') ÷ 100，0.05，1) = '+f(h)+'<br>普通眩晕过抗 = '+rate(ch,res,p)
+   if(mod>-1){
+    text+='<br>普通伤害 = ['+lo+' … '+hi+'] × '+f(1+mod)+' × (1 − '+prot+'%)，小于 '+hp+' 点生命的比例 = '+f(live)+
+     '<br>暴击伤害 = '+hi+' × '+f(1+mod)+' × (1 − '+prot+'%) × 1.5，存活 = '+lc+
+     '<br>暴击率 = '+percent(x.gear[6])+' + ('+percent(x.rec[9]||0)+') = '+percent(crit)+'，暴击眩晕过抗 = '+rate(ch+20,res,pc)
+   }
+   text+='<br>新增取消次数 = '+f(h)+' × '+(crit?'[(1 − '+f(crit)+') × '+f(live)+' × '+f(p)+' + '+f(crit)+' × '+f(lc)+' × '+f(pc)+']':f(live)+' × '+f(p))+' ≈ '+f(st)
+   if(d.move){
+    const term=(w,s,a,b)=>f(w)+' × '+f(s)+' × (1 − '+f(a)+') × 限制(('+b+' − '+mr+') ÷ 100)'
+    text+='<br>位移有效数量 = '+f(h)+' × ['+term(1-crit,live,p,base)+(crit?' + '+term(crit,lc,pc,base+20):'')+'] × (0.4 × '+f(loss)+' + 0.095 × '+dist+') ≈ '+f(mv)
+   }
+   return '<h3>第 '+slot+' 位 · '+esc(name)+'</h3>'+formula(text)
+  }).join('')+formula('本编队'+ename(k)+'分 = ('+targets.map(t=>f(t[k===id('move')?12:11])).join(' + ')+') × '+f(price(k))+' ≈ '+fixed(sum(targets.map(t=>t[k===id('move')?12:11]))*price(k)))
+ }
+ picker.value=Math.max(0,d.teams.findIndex(t=>t[3].length===(x.area?2:1)&&t[3].every(z=>z[k===id('move')?12:11]>0)))
+ picker.onchange=showTeam;showTeam()
+}
+function renderScore(){
+ const {i,l,a}=state,x=skill(),rec=x.rec,group=D.groups[i],pair=group.length===2
+ const full=D.scores[l][i],choices=group.map(j=>D.rows[l][j])
+ const opt=choices.map((z,n)=>btn('dir',n,'从'+z.rec[3]+'切换 · '+fixed(z.score),n===a)).join('')
+ const warning=ks(x).map(k=>meta[k][0]).flatMap(k=>({
+  clear:['原式用空缺位置估计尸体数，可能高估。'],
+  rescue:['濒危救助按面板非零治疗率估计，未逐次确认实际脱离濒危。'],
+  heal:['先求治疗期望再分段，结果可能高于逐结果折算。'],
+  clean:['净化按预设异常率计，目标已有异常时不适用该折扣。'],
+  stress:['减压可能含受压概率和目标选择假设。'],
+  speed:['速度收益以施术者速度为参照，给队友使用时可能偏差。']
+ }[k]||[]))
+ $('total').innerHTML='<div class="navline"><div><small>当前简报 · '+(l+1)+' 级</small><h2>'+label(i)+'</h2></div><div class="score">'+fixed(full)+' <small>分</small></div></div>'+
+ '<div class="bar">'+D.scores.map((s,j)=>btn('pick',i+'-'+j,(j+1)+' 级　'+fixed(s[i]),j===l)).join('')+'</div>'+
+ (pair?'<div class="bar">'+opt+'</div>':'')+skillDescription(x)+compareControl(x)+
+ (pair?formula('技能分 = 两个切换方向的算术平均 = ('+choices.map(o=>pos(o.score)).join(' + ')+') ÷ 2 ≈ <b>'+fixed(full)+'</b>'):'')+
+ note('等级只用来读取技能参数。装备、敌人、62 项单价固定。每战次数未进入这份单次分。')+
+ (warning.length?warn('估算说明　'+[...new Set(warning)].join('')):'')
+ const w=x.q.map((p,j)=>weighted(x,j)),den=sum(w)
+ const totals=ks(x).map((k,y)=>x.mean[y]*price(k))
+ const products=ks(x).map((k,y)=>ename(k)+' '+pos(x.mean[y])+' × '+f(price(k)))
+ const byScene=cases.map((c,j)=>unitScore(x,j))
+ const sub=cases.map((c,j)=>'('+f(ws[j])+' × '+f(x.q[j])+' × '+pos(byScene[j])+')').join(' + ')
+ const weights=cases.map((c,j)=>f(ws[j])+' × '+f(x.q[j])).join(' + ')
+ const effects=ks(x).map((k,y)=>[link('effect',k,ename(k)),f(x.mean[y]),meta[k][3],link('rate',k,f(price(k))),ink(totals[y])])
+ const perScene=cases.map((c,j)=>[link('scene',j,c[0]),percent(ws[j]),percent(x.q[j]),f(w[j]),x.q[j]?f(byScene[j]):'不可用',f(w[j]*byScene[j])])
+ $('act').innerHTML='<article><h2>1　代入总公式</h2>'+
+ note('眩晕与伴随位移按可选编队平均，其余项按场景权重与可用率平均。负数为代价。点击效果追查来源，点击单价查看拟合公式。')+
+ formula((pair?'当前方向分':'单次分')+' = Σ（加权有效数量 × 效果单价）<br> = '+products.join(' + ')+'<br> ≈ '+totals.map(t=>pos(t)).join(' + ')+' ≈ <b>'+fixed(x.score)+' 分</b>')+
+ table(['效果','加权有效数量','单位','固定单价','贡献'],effects)+note('计算使用未取整数据，代入行通常显示六位小数，分项保留四位，总分保留两位。')+'</article>'+
+ (ks(x).every(k=>directControl(x,k))?controlGroups(x):
+ '<article><h2>2　按四种战况复算</h2>'+note((x.control?'编队平均控制分在每个可用场景中取同一值，加权后只计一次。':'')+'U 为场景分，w 为场景权重，q 为当前技能在该场景的平均可用率。不可用项对分子和分母均贡献 0。')+
+ table(['场景','权重 w','可用率 q','w × q','场景分 U','w × q × U'],perScene)+
+ formula('单次分 = Σ(w × q × U) ÷ Σ(w × q)<br> = ['+sub+'] ÷ ['+weights+']<br> ≈ '+f(dot(w,byScene))+' ÷ '+f(den)+' ≈ <b>'+fixed(totalByScene(x))+' 分</b>')+
+ det('展开全部场景的分项加总',cases.map((c,j)=>'<b>'+c[0]+'</b>'+formula(x.q[j]?ks(x).map(k=>ename(k)+' '+pos(x.steps[k][4][j])+' × '+f(price(k))).join(' + ')+' ≈ '+f(byScene[j]):'不可用，权重为 0')).join('')))+'</article><article id="explain"></article><article id="sample"></article>'
+}
+function renderEffect(){
+ const x=skill(),{k,j}=state,c=cases[j],st=x.steps[k],w=x.q.map((p,i)=>weighted(x,i))
+ if(directControl(x,k))return controlSummary(x,k)
+ const keys=ks(x),parts=st.map(arr=>arr[j])
+ const all=cases.map((s,t)=>[link('scene',t,s[0]),...st.map(a=>x.q[t]?f(a[t]):'—')])
+ $('explain').innerHTML='<h2>3　有效数量从哪里来</h2><div class="bar">'+keys.map(n=>btn('effect',n,ename(n),n===k)).join('')+'</div>'+
+ formula(ename(k)+'有效数量 = Σ(w × q × 场景有效数量) ÷ Σ(w × q)<br> = ('+st[4].map((val,t)=>f(w[t])+' × '+pos(val)).join(' + ')+') ÷ '+f(sum(w))+' ≈ <b>'+f(x.mean[keys.indexOf(k)])+'</b>')+
+ table(['场景','敌人加权均量','时长与治疗','目标修正','来袭修正','最终数量'],all)+
+ '<div class="bar">'+cases.map((z,t)=>btn('scene',t,z[0],t===j)).join('')+'</div>'+
+ note('敌位 '+c[2]+'　有效跳数 '+c[3]+'　余轮 '+c[4]+'　伤员 '+c[5]+'　自身 / 他人缺血 '+percent(c[6])+' / '+percent(c[7])+'　受压率 '+percent(c[8])+'　异常率 '+percent(c[9])+'　敌方余血 '+percent(c[10]))+
+ (x.q[j]?formula(c[0]+' · '+ename(k)+'<br>'+stageMath(x,k,j,parts).join('<br>')):warn('该场景不满足施放条件，不用它计算单次分。'))
+}
+function stageMath(x,k,j,a){
+ const key=meta[k][0],c=cases[j],R=c[4],u=8.5*(key==='team'?c[5]:1),[d,s,h,m]=D.threat
+ const list=[],change=(n,from,rhs)=>list.push(n+'　'+rhs+' ≈ '+f(a[from]))
+ const min=Math.min,ceil=Math.ceil
+ if(a[0]!==a[1]){
+  if(['heal','team','self','regen'].includes(key)){
+   const z=f(a[0])
+   change('时段',1,'min('+z+', '+u+') + 0.45 × min(max('+z+' − '+u+', 0), '+u+') + 0.15 × max('+z+' − '+2*u+', 0)')
+  }else if(key==='mark')change('追击',1,f(a[0])+' × [1 + 0.5 × min(1, '+R+' − 1)]')
+  else change('续存',1,pos(a[0])+' × ('+Array.from({length:ceil(R)},(_,i)=>f(min(1,R-i))+' × 0.85^'+i).join(' + ')+') ÷ '+R)
+ }
+ if(a[1]!==a[2]){
+  const n=x.rec[1]==='烈焰缠绕'?2:Math.max(1,x.targets.filter(t=>c[2].includes(t)).length)
+  const p=key==='reveal'?ctx.hide*.35:key==='unmark'?ctx.friendlyMark:c[9],count=key==='reveal'?n:3
+  let ratio='(1 − (1 − '+f(p)+')^'+count+') ÷ '+f(p)
+  if(key==='clean'&&!x.rec[5].includes('他人'))ratio='1 + (('+ratio+') − 1) ÷ 1.75'
+  if(['hit','focus','bleed','blight','fire'].includes(key))ratio='0.70 + 0.30 ÷ '+n
+  if(['power','acc','crit','speed'].includes(key))ratio='0.88 ÷ 0.68'
+  change('目标',2,pos(a[1])+' × ('+ratio+')')
+ }
+ if(a[2]!==a[3]){
+  let ratio=f(d)
+  if(['stealth','guard'].includes(key))ratio=f(s)
+  if(key==='dodge')ratio='1 − '+f(s)+' × '+f(min(R,x.b[1]))+' ÷ '+f(min(R,x.b.at(-1)))
+  if(key==='rip'){
+   const free=x.rec[13].includes('免费'),n=min(R,free?2:3),old=(free?ctx.existingRiposte:.15)*min(n,1),keep=free?.5:.75
+   ratio=f(d)+' × ('+Array.from({length:ceil(n)},(_,i)=>f(min(1,n-i))+' × '+keep+'^'+i).join(' + ')+' − '+f(old)+') ÷ ('+f(n)+' − '+f(old)+')'
+  }
+  if(['power','crit'].includes(key))ratio='min(1, 1 ÷ max(0.01, '+f(min(R-1,x.b[3]))+' × 0.68))'
+  if(key==='miss')ratio=f(m)
+  if(key==='lower')ratio=f(m)+' × '+f(d)
+  change('来袭与覆盖',3,pos(a[2])+' × ('+ratio+')')
+ }
+ if(a[3]!==a[4]){
+  if(['heal','team','self','regen'].includes(key)){
+   const y=a[3],z=min(y,u)+min(.45*u,Math.max(0,y-u))/.45+Math.max(0,y-1.45*u)/.15
+   const mu=R*ctx.afford*d*.8*h/8.5,p=Math.exp(-mu),p2=1-p*(1+mu),p3=p2-p*mu*mu/2
+   list.push('还原治疗 x = min('+f(y)+', '+u+') + min('+f(.45*u)+', max(0, '+f(y)+' − '+u+')) ÷ 0.45 + max(0, '+f(y)+' − '+f(1.45*u)+') ÷ 0.15 ≈ '+f(z),
+    '预计威胁 μ = '+R+' × 0.68 × '+f(d)+' × 0.8 × '+f(h)+' ÷ 8.5 ≈ '+f(mu),
+    'p₂ = 1 − exp(−μ)(1 + μ) ≈ '+f(p2)+'，p₃ = p₂ − exp(−μ)μ²/2 ≈ '+f(p3))
+   change('治疗',4,f(min(z,u))+' + '+f(min(u,Math.max(0,z-u)))+' × (0.1 + 0.9 × '+f(p2)+') + '+f(Math.max(0,z-2*u))+' × (0.1 + 0.9 × '+f(p3)+')')
+  }else{
+   const transfer=x.rec[5].includes('他人')&&x.steps[id('stress')]?.[3][j]>0
+   let ratio=key==='stress'?'(1 − (1 − '+c[8]+')^'+(x.rec[5].includes('他人')?3:4)+') ÷ '+c[8]:'0.5 + 0.5 × '+(key==='burden'?c[6]:c[8]+(transfer?'³':''))
+   change('状态',4,pos(a[3])+' × ('+ratio+')')
+  }
+ }
+ if(!list.length)list.push('后续四步均未改变该项数量，沿用 '+f(a[0])+' '+meta[k][3]+'。')
+ list.push('本场景贡献 = '+pos(a[4])+' × '+f(price(k))+' ≈ '+f(a[4]*price(k))+' 分')
+ return list
+}
+async function unpack(x){
+ if(!window.DecompressionStream)throw Error('样本明细需要支持离线 gzip 解压的浏览器，请用新版 Edge 或 Chrome 打开。')
+ const bytes=Uint8Array.from(atob(x.trace),c=>c.charCodeAt(0))
+ return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
+}
+function sampleView(){
+ const {k,j,e}=state,x=skill(),c=cases[j]
+ if(directControl(x,k))return controlExample(x,k)
+ if(!x.q[j]){$('sample').innerHTML='<h2>4　敌人样本</h2><p>该场景可用率为零。请选择其他场景查看实际计算。</p>';return}
+ if(!liveData){$('sample').innerHTML='正在读取本招的 43 个样本…';return}
+ const [q,cols,trace]=liveData[j],values=cols[k]||q.map(()=>0),den=sum(q)
+ const source=values.map((z,t)=>f(q[t])+' × '+pos(z))
+ const list=enemy.map((en,t)=>[link('enemy',t,en.nm),f(q[t]),q[t]?f(values[t]):'—',f(q[t]*values[t])])
+ $('sample').innerHTML='<h2>4　从 43 个敌人样本还原原始数量</h2>'+
+ note('每种常规敌人等权。每个样本代表该场景的一套敌人属性，群攻以它近似各个目标。纯辅助技能也使用相同采样流程。')+
+ formula('场景可用率 q = Σ样本可用率 ÷ 43 = '+f(den)+' ÷ 43 ≈ '+f(x.q[j])+'<br>'+ename(k)+'原始均量 = Σ(样本可用率 × 效果数量) ÷ Σ样本可用率<br> = '+f(dot(q,values))+' ÷ '+f(den)+' ≈ '+f(x.steps[k][0][j]))+
+ det('查看 43 项加权的完整代入式',formula('['+source.join(' + ')+'] ÷ ('+q.map(y=>f(y)).join(' + ')+') ≈ '+f(x.steps[k][0][j]))+'<div id="enemyGrid">'+table(['敌人 · 点击切换','可用率','本项数量','乘积'],list)+'</div>')+
+ '<div class="bar"><b>查看单个样本</b><select id="foe" aria-label="查看敌人样本">'+enemy.map((n,t)=>'<option value="'+t+'">'+n.nm+(q[t]?'':' · 不可用')+'</option>').join('')+'</select></div><div id="trace"></div>'
+ $('foe').onchange=ev=>pickFoe(+ev.target.value)
+ pickFoe(q[e]?e:q.findIndex(v=>v>0))
+}
+const labels={p:'命中率',crit:'暴击率',crit0:'初始暴击率',acc0:'命中面板',passed:'格挡与守护修正',reaction:'先手概率',first:'行动先后修正',alive:'敌人数估计',eligible:'可选敌位',n:'目标数',q:'样本可用率',phi:'期望命中数',rem:'命中且仍存活',stun:'新增眩晕概率',ch:'效果基础率',scale:'伤害倍率',kill:'击杀率',enemyhp:'目标剩余生命',anycrit:'至少一次暴击',allyhp:'平均队友生命',selfmiss:'本人缺血',othermiss:'他人缺血',cover:'承伤系数',selflost:'本人缺血比例',back:'目标纵深',targetvalue:'集火修正',cond:'条件增伤',active:'生效比例',m:'敌方标记率',g:'守护率',u:'已有眩晕率',party:'队伍人数',speedgain:'先手变化',opportunity:'机会',fireRate:'灼烧率',conceal:'隐匿率',room:'剩余伤害空间',triggers:'反击触发次数',rolls:'普通伤害枚举','direct()':'直伤与击杀','ticks()':'持续跳数','prob()':'附效成功率','deb()':'减益成功率','dot()':'持续伤害','sustain()':'期望治疗','rescue()':'救助','future()':'后续行动窗','window()':'作用时间窗','opp()':'敌方行动窗','expose()':'受击机会','speedgain()':'先手变化'}
+function traceRow(t){
+ const [line,scope,lhs,rhs,pat,args]=D.formulas[t[0]],isAdd=lhs==='add'
+ const sym=isAdd?'计入「'+ename(t.at(-1))+'」':(labels[lhs]||lhs)
+ const numeric=pat.replace(/VAL_(\d+)/g,(_,i)=>{const z=t[2+Number(i)];return typeof z==='number'?pos(z):f(z)})
+ const sub=numeric===f(t[1])?'':esc(numeric)+' ≈ '
+ const fields=args.map((k,i)=>esc(k)+' = '+esc(f(t[i+2]))).filter((v,i,a)=>a.indexOf(v)===i)
+ return '<div class="step"><span class="n">E'+line+'</span><b>'+esc(sym)+'</b>　<span class="calc">'+sub+esc(f(t[1]))+'</span>'+
+ '<div class="small">'+esc((isAdd?sym:lhs)+' = '+rhs)+'</div>'+(fields.length?'<div class="small">'+fields.join('　·　')+'</div>':'')+'</div>'
+}
+function pickFoe(e){
+ state.e=e;$('foe').value=e
+ const {k,j}=state, x=skill(),en=enemy[e],[q,cols,logs]=liveData[j],events=logs[e]
+ if(!q[e]){$('trace').innerHTML=note('此敌人样本当前不能选中，分子和分母均不计。');return}
+ const final=events.filter(t=>D.formulas[t[0]][2]==='add'&&t.at(-1)===k)
+ const titles=['生命','闪避','防御','速度','晕抗','腐蚀抗','流血抗','减益抗','位移抗']
+ const stats=['生命','闪避','防御','速度','基础暴击率','最低伤害','最高伤害']
+ let text=note(en.nm+'　·　'+titles.map((n,i)=>n+' '+en.stats[i]).join('　'))+
+ note(x.rec[0]+'　·　'+stats.map((n,i)=>n+' '+x.gear[i+2]).join('　'))+
+ note('a 为目标效果数值 '+f(x.a)+'，b 为自身效果数值 '+f(x.b)+'。下标从 0 开始。')+
+ formula('本样本 · '+ename(k)+' = '+(final.length>1?final.map(t=>pos(t[1])).join(' + ')+' ≈ ':'')+f(cols[k]?.[e]||0))
+
+ $('trace').innerHTML=text+final.map(traceRow).join('')+det('查看本样本按执行顺序的全部中间量（'+events.length+' 条）',
+ note('E 为效果脚本行号，按实际进入的分支列式。聚合、条件和函数调用可以直接代入返回值。上方只摘取选中效果，下方列出本场景的其他效果和零值，眩晕与伴随位移请查编队明细。')+events.map(traceRow).join(''))
+}
+function refresh(){
+ renderMenu();renderScore();renderEffect()
+ liveData=null;sampleView()
+ const ticket=++serial
+ if(ks(skill()).every(k=>directControl(skill(),k)))return
+ unpack(skill()).then(data=>{if(ticket===serial){liveData=data;if(!directControl(skill(),state.k))sampleView()}}).catch(e=>{if(ticket===serial)$('sample').innerHTML=warn(esc(e.message))})
+}
+function pick(i,l,a=0){
+ const x=D.rows[l][D.groups[i][a]],keys=ks(x)
+ const k=keys.reduce((p,y,t)=>Math.abs(x.mean[t]*price(y))>Math.abs(x.mean[keys.indexOf(p)]*price(p))?y:p,keys[0])
+ state={i,l,a,k,j:x.q.findIndex(n=>n>0),e:0}
+ refresh()
+}
+function show(t){
+ tab=t
+ for(const n of document.querySelectorAll('[data-tab]')){n.classList.toggle('on',n.dataset.tab===t);$(n.dataset.tab).hidden=n.dataset.tab!==t}
+ window.scrollTo(0,0)
+}
+const rules={
+hit:'命中率 × 目标数 × 命中后的期望直伤。每个普通伤害掷骰和暴击伤害分别按剩余生命截断。',
+focus:'（直伤量 + 流血或腐蚀量）×（目标价值倍率 − 1）。倍率含后排与随机目标修正。',
+bleed:'存活命中数 × min(剩余伤害空间, 每跳量 × 加权有效跳数) × 持续伤害倍率。按流血抗性判定。',
+blight:'与流血同式，使用腐蚀抗性。暴击分支施加率加 20 点，时长乘 1.5 向上取整。',
+fire:'基础灼烧取 min(存活命中数 × 期望火伤, 命中数 × 剩余血量空间)，再加传播并乘持续倍率和 0.91。传火改用双命中率 × 双存活率 × 转移前后净火伤。',
+finish:'命中数 × 击杀率 × (0.12 × 先手修正 + 0.06 × 受压率)。',
+extra:'赐死的命中率 × 命中后击杀率。',
+
+stun:'Σ目标 命中率 × Σ普通及暴击分支（分支概率 × 存活率 × 过抗率）× 未晕率 × 原本有行动的概率。基准满血、未晕、无复晕保护、行动机会为 1。新增取消一次标准行动固定 100 分。',
+move:'带眩晕时按编队逐只结算，命中率 × Σ分支（分支概率 × 存活率 × 未晕概率 × 位移过抗率）× (0.4 × 失效招式比例 + 0.095 × 有效距离)。打乱按 0.32 和 2 格估算，击退按起始位置计算失效招式。没有其他敌人时记 0。单纯位移沿用存活命中数 × 位移成功率 × (0.4 × 失效招式比例 + 0.095 × 距离 × 有可移位置) × 有其他敌人 × 控制倍率。',
+order:'存活命中数 × 减益成功率 × 敌人变慢后己方先手概率增量 × 敌行动窗 × 续存率。',
+clear:'命中率 × (4 − 场上有效格数)。原公式以空位估计尸体。',
+mark:'存活命中数 × (1 − 标记率) × 敌行动窗 × [1 + 0.5 × min(1, 余轮 − 1)]。',
+expose:'存活命中数 × 减益成功率 × min(降防量, 当前防御) × 敌行动窗。',
+weaken:'存活命中数 × 减益成功率 × 敌行动窗 × 降伤点数。',
+miss:'存活命中数 × 减益成功率 × 敌行动窗 × 降命中点数 × 平均覆盖人数。动作 130 另乘 0.4。',
+lower:'存活命中数 × 减益成功率 × 敌行动窗 × min(降暴击点数,10) × 续存率 × 平均覆盖人数 × 有伤比例。',
+evasion:'存活命中数 × 减益成功率 × 敌行动窗 × min(降闪避点数, max(5, 敌闪避 − 10)) × 续存率。这里用固定装备环境。',
+vulnerable:'存活命中数 × 减益成功率 × 敌行动窗 × 易暴击点数。动作 095 另乘标记率。',
+taken:'存活命中数 × 减益成功率 × 敌行动窗 × 受伤增幅点数。',
+strip:'存活命中数 × 减益成功率 × 敌行动窗 × min(降抗量, 原抗性)。',
+heal:'对每个治疗量 y 计算 (1−暴击率) × min(缺血,y) + 暴击率 × min(缺血,2y)，等权平均，再做治疗分段。',
+team:'自身与其他伤员分别按缺口算治疗，群疗暴击率取 5%，按各自人数相加。参照量 H 乘伤员数。',
+self:'本人缺口下的期望治疗。百分比乘自身生命上限，审判另乘命中率，最后做治疗分段。',
+regen:'每跳按普通和暴击分别更新剩余缺口，递归求和。授教乘 0.88，逃匿乘可潜行比例和 0.83，再做治疗分段。',
+rescue:'人数 × 面板正治疗概率 × (缺血比例至少 60% 时 0.32，否则 0.045) × 死门修正。无缺口取零。',
+clean:'异常率 × 对象系数 × 0.94。受难用异常率 × (0.5 + 0.6 × 他人缺血比)。指定队友的部分再按三人至少一人适用修正。',
+unstun:'其他队友数 × 友方受晕率。',
+unmark:'群体为其他队友数 × 友方标记率。选定他人按 1 − (1 − 友方标记率)³。',
+stress:'人数 × 压力倍率 × 减压值 × 技能触发率 × 受压条件。指定单体一般取至少一人受压概率，忍耐直接按已选中估值。',
+crisis:'人数 × 压力倍率 × 阈值风险差。预设下次加 12 点压力，比较减压前后跨越 100 / 200 的风险。',
+torch:'min(增加光量,100 − 当前亮度) × 光照倍率。低于 50 取 2.25，否则取 1。',
+stressres:'减压幅度点数 × 预设压力暴露系数 × 作用窗 × 受压率 × 人数 × 续存率。',
+power:'增伤点数 × 可攻击次数 × 续存率，按目标选择、武器或追击机会修正。',
+acc:'命中点数 × 可攻击次数 × 续存率，按群体、武器和目标选择修正。',
+crit:'暴击点数 × 可攻击次数 × 续存率，附条件时再乘状态概率或相应修正。',
+speed:'[先手概率(新速度) − 先手概率(原速度)] × 后续行动窗 × 续存率。群体乘人数。',
+dodge:'闪避点数 × 受击机会 × 续存率。一次闪避即结束时按几何和，潜行时扣重叠。',
+prot:'防御点数 × 受击机会 × 续存率。',
+resist:'抗性或附效点数 × 对应事件率 × 有效窗口 × 续存率。各动作系数见原式。',
+healin:'受治疗提升点数 × min(1,作用窗 × 0.48) × 续存率。',
+special:'[1 − (1 − 命中率 × 暴击率)^人数] × 职业暴击收益 × 后续两轮窗口 × 续存率。',
+guard:'受击机会 × (0.65 + 他人缺血比) × 单体来袭占比。反向守护以 0.55 + 自己缺血比代替。',
+block:'min(格挡次数, 受击机会) × 承伤系数 × 有伤来袭比例。',
+rip:'触发数 × 反击命中率 × 反击期望伤害，按有伤来袭和刷新覆盖时间修正。',
+stealth:'潜行生效比例 × 受击机会 × 单体来袭占比。',
+target:'(0.69 − 实际承受者风险) × 受击机会 × 0.3。',
+position:'对所有可用站位取平均，0.045 × 可用招数变化 + 0.035 × 实际位移距离 − 0.022 × 有队友 × 距离，另加 0.06 × 移动率 × 名义距离。',
+reach:'切换形态取 (新形态可用格数 − 原形态可用格数) ÷ 12 × 0.32，其他射界增益取 0.22 × 后续窗口。均乘续存率。',
+reveal:'命中数 × 隐身概率。部分单体场景以至少有一个目标隐身的概率替代。',
+breakguard:'存活命中数 × 附效成功率 × 守护率 × (1 + 0.3 × 敌行动窗)。',
+setup:'预期追击机会 × 伤害或暴击增量 × 分摊比例 × 续存率。谢幕、撕扯和反击强化分别取值。',
+selfbleed:'−流血成功率 × 每跳量 × min(持续期, 余轮) × 0.82。',
+pressure:'负压力变化 × 人数 × 压力倍率 × (0.5 + 0.5 × 风险率)。承接他人压力时风险率取受压率³。',
+dark:'−min(耗光量, 当前光亮) × 光照倍率。',
+weak:'负增伤点数 × 0.0068 × 后续窗口 + 0.21 × 先手变化量。仅降速时取后一项。',
+burden:'−异常率 × (0.45 + 自身缺血比 × 0.2) × 择人修正 × (0.5 + 0.5 × 自身缺血比)。',
+death:'死门抗性点数 × 0.01 × 自身缺血比 × 受击机会 × 0.4。',
+incoming:'−额外承伤点数 × 0.01 × 承伤系数 × 受击机会 × 有伤比例。',
+lostheal:'负向施疗点数 × 0.002 × 后续窗口。',
+lostreceive:'负向受疗点数 × 0.0025 × 后续窗口。',
+retaliation:'−命中数 × 敌反击率 × (1 − 击杀率) × 0.45。',
+free:'免费切换加 1 次基准行动。两个方向各自计算，最终等权平均。'
+}
+function renderRates(){
+ const groups=meta.map(([key,g,n,u],i)=>{
+  const m=id(D.links[key]||key),isLocked=D.locked.includes(meta[m][0])
+  return '<details id="cost'+i+'"><summary>'+n+'　'+f(price(i))+' 分 / '+u+'　<span class="small">'+g+' · '+key+'</span></summary>'+
+  '<p>'+rules[key]+'</p>'+formula('单价 = 初始单价 × 校准倍率 = '+f(D.P[i])+' × '+f(D.scale[i])+' ≈ '+f(price(i)))+
+  (m!==i?note('共用「'+ename(m)+'」的校准倍率。'):'')+
+  (isLocked?note('该倍率锁定为 1。'):formula('倍率 = 限制((y − 其他列贡献) ÷ G 对角项，0.65，1.65)<br> = 限制(('+f(D.y[m])+' − '+pos(D.cross[m])+') ÷ '+f(D.diag[m])+'，0.65，1.65) ≈ '+f(D.scale[i])))+
+  '<p class="small">含该项的技能 · '+D.groups.flatMap((g,j)=>g.some(a=>D.rows.some(t=>t[a].steps[i]))?[link('jump',j,label(j))]:[]).join('　')+'</p></details>'
+ })
+ $('rates').innerHTML='<h2>62 项效果的数量和单价</h2><p>单价的单位是每一单位有效数量可换多少分。眩晕固定 100 分。其余 61 项使用固定的第 5 列校准结果。伤害初始单价为 100 ÷ 11，治疗为 100 ÷ 8.5。</p>'+
+ formula('A = 归组后的有效数量 × 初始单价 ÷ 100　　倍率向量为 β<br>最小化 ‖Aβ − 1‖² + ‖β − 1‖²<br>G = AᵀA + I　　y = Aᵀ1 + 1<br>βⱼ = 限制((yⱼ − Σₖ≠ⱼ Gⱼₖβₖ) ÷ Gⱼⱼ，0.65，1.65)')+
+ note('列先按共用倍率归组，组内基础价保留。下方展示收敛后的坐标更新式。评分为模型估值。')+
+ '<div class="bar"><input id="priceQ" placeholder="搜索效果" aria-label="查单价"></div>'+groups.join('')
+ $('priceQ').oninput=()=>document.querySelectorAll('#rates details').forEach(e=>e.hidden=!e.querySelector('summary').textContent.toLowerCase().includes($('priceQ').value.trim().toLowerCase()))
+}
+function renderRefs(){
+ $('eqs').innerHTML='<h2>从原始效果到最终分数</h2><p>同一技能各等级只改变输入行。下面列出全部通用步骤及各职业的特例。'+link('tab','rates','查看 62 项效果的中文公式及单价推导')+'</p>'+
+ formula('眩晕和伴随位移单独按编队计分。'+rules.stun+'<br>'+rules.move+'<br>总分 = 编队平均控制分 + 其他效果的场景加权分。以下为其他效果的处理步骤。')+
+ formula('① 样本数量 z = 每项效果的计算结果。命中、抗性、范围、持续与代价按各自条件结算。<br>② 场景可用率 q = Σ样本可用率 ÷ 43。场景原始数量 = Σ(样本可用率 × z) ÷ Σ样本可用率。<br>③ 场景有效数量 X = 依次应用时长和治疗、目标、来袭、治疗与压力修正。<br>④ 场景分 U = Σ(X × 单价)。单价 = 基础价 × 校准倍率。<br>⑤ 单次分 B = Σ(w × q × U) ÷ Σ(w × q)。若双向切换，技能分 = (B₁ + B₂) ÷ 2。')+
+ '<h3>通用计算式</h3>'+formula('命中率 p = 限制((技能命中 + 加成 − 闪避 + 5) ÷ 100，0.05，1)<br>初始暴击率 c = 限制(武器暴击率 + 技能暴击修正，0，1)，禁暴击取零<br>附效成功率 = (1−c) × 限制((基础率−抗性)/100，0，1) + c × 限制((基础率+20−抗性)/100，0，1)<br>期望命中数 = p × 实际可打人数。存活命中数 = 命中数 × (1−命中后击杀率)<br>先手概率 = (胜出组合数 + 0.5 × 平局组合数) ÷ 64。先手修正 = 0.72 + 0.28 × 先手概率<br>后续窗口 = min(余轮 − 本次行动消耗，持续时间) × 后续机会倍率<br>作用窗 = min(余轮，持续时间) × 后续机会倍率。受击机会 = 作用窗 × 每轮来袭次数<br>敌行动窗 = min(有效跳数，持续时间) × 后续机会倍率<br>续存率 = Σ[min(1，余轮 − t) × 0.85ᵗ] ÷ 余轮，t 从 0 取到小于余轮的最后一个整数')+
+ '<h3>分项公式与特例</h3>'+note('T 眩晕与伴随位移，B95 起为控制分汇总。S 基础规则，E 效果，R 后续修正，B 简报。E252–256 仅参与校准。按行号列出实际表达式与适用条件。clamp 默认限制到 0–1，** 表示乘方，@ 为矩阵乘法，百分数点除以 100 后转为概率。'+
+ '输入框可搜「眩晕」「治疗」「stun」「E255」等。')+
+ '<div class="bar"><input id="formulaQ" aria-label="查公式" placeholder="查效果、变量、行号"><button id="expand">展开匹配项</button></div><div id="matches"></div>'
+ function showMatches(){
+  const q=$('formulaQ').value.trim().toLowerCase(),rows=D.refs.filter(t=>JSON.stringify(t).toLowerCase().includes(q))
+  $('matches').innerHTML=note(rows.length+' 段')+rows.map(([tag,team,title,reason,lines])=>det(tag+'　'+title,'<p>'+esc(reason)+'</p><pre>'+lines.map(([n,code])=>esc(n+'　'+code)).join('\n')+'</pre>')).join('')
+ }
+ $('formulaQ').oninput=showMatches
+ $('expand').onclick=()=>{const a=[...document.querySelectorAll('#matches details')],s=a.some(e=>!e.open);a.forEach(e=>e.open=s);$('expand').textContent=s?'收起匹配项':'展开匹配项'}
+ showMatches()
+ $('inputs').innerHTML='<h2>战斗环境与参数</h2><p>各档技能统一使用满阶装备，敌人取冠军档常规样本。四种场景权重之和为 1。各个条件概率与系数是本模型的估计。</p>'+
+ table(['场景','权重','敌位','有效跳数','余轮','伤员','自身缺血','他人缺血','受压率','异常率','敌余血'],cases.map(c=>c.map((v,i)=>i===1||i>=6?percent(v):v)))+
+ '<h3>固定上下文</h3>'+note('下表为场景参数。眩晕与伴随位移另用 229 条常规冠军编队，已晕和复晕保护率均取 0，行动机会取 1。')+table(['参数','含义','取值'],D.ctx?Object.entries(ctx).map(([key,v])=>[key,D.gloss[key]||key,v]):[])+
+ '<h3>来袭统计</h3>'+formula('有伤人次占比 = '+percent(D.threat[0])+'，单体人次占比 = '+percent(D.threat[1])+'，有伤均值 = '+f(D.threat[2])+'，每招覆盖人数 = '+f(D.threat[3]))+
+ '<h3>43 个敌人样本</h3>'+table(['怪物','体型','生命','闪避','防御','速度','晕抗','腐蚀抗','流血抗','减益抗','位移抗'],enemy.map(e=>[e.nm,e.size,...e.stats]))
+}
+function choose(i,l){
+ show('work');pick(i,l)
+ if($('s'+i))$('menu').scrollTop=$('s'+i).offsetTop-$('menu').offsetTop-40
+ if(innerWidth<=890)$('study').scrollIntoView()
+ history.replaceState(null,'','#'+(i+1)+'-'+(l+1))
+}
+function clear(){ $('hero').value='';$('search').value='';renderMenu() }
+$('hero').innerHTML='<option value="">全部职业</option>'+[...new Set(D.names.map(a=>a[0]))].map(h=>'<option>'+h+'</option>').join('')
+$('hero').oninput=$('search').oninput=renderMenu
+$('clear').onclick=clear
+document.addEventListener('click',ev=>{
+ const button=ev.target.closest('button')
+ if(!button)return
+ const d=button.dataset
+ if(d.tab)show(d.tab)
+ if(d.pick)choose(...d.pick.split('-').map(Number))
+ if(d.jump){clear();choose(+d.jump,state.l)}
+ if(d.dir)pick(state.i,state.l,+d.dir)
+ if(d.rate){
+  show('rates');$('priceQ').value='';$('priceQ').oninput()
+  const node=$('cost'+d.rate);node.open=true;node.scrollIntoView({block:'center'})
+ }
+ if(d.effect||d.scene){
+  if(d.effect)state.k=+d.effect
+  if(d.scene)state.j=+d.scene
+  renderEffect();sampleView()
+  if(!button.closest('#explain'))$('explain').scrollIntoView()
+ }
+ if(d.enemy)pickFoe(+d.enemy)
+})
+renderRates();renderRefs()
+let [entry,rank]=location.hash.slice(1).split('-').map(Number)
+if(!Number.isInteger(entry)||entry<1||entry>140||!Number.isInteger(rank)||rank<1||rank>5){entry=24;rank=5}
+show('work');pick(entry-1,rank-1)
+$('menu').scrollTop=$('s'+(entry-1)).offsetTop-$('menu').offsetTop-40
+</script></body></html>

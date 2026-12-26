@@ -1,0 +1,34 @@
+root = true
+
+[*.cs]
+charset = utf-8
+end_of_line = crlf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+dotnet_sort_system_directives_first = true
+csharp_prefer_braces = true:suggestion
+csharp_new_line_before_open_brace = all
+dotnet_diagnostic.IDE0005.severity = suggestion
+dotnet_diagnostic.UNT0001.severity = warning
+dotnet_diagnostic.CA2200.severity = warning
+dotnet_diagnostic.CA2000.severity = suggestion
+dotnet_naming_rule.interfaces.symbols = interfaces
+dotnet_naming_rule.interfaces.style = prefixed
+dotnet_naming_rule.interfaces.severity = suggestion
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.prefixed.required_prefix = I
+dotnet_naming_style.prefixed.capitalization = pascal_case
+dotnet_naming_rule.members.symbols = members
+dotnet_naming_rule.members.style = pascal
+dotnet_naming_rule.members.severity = suggestion
+dotnet_naming_symbols.members.applicable_kinds = class, struct, enum, method, property
+dotnet_naming_style.pascal.capitalization = pascal_case
+dotnet_naming_rule.fields.symbols = fields
+dotnet_naming_rule.fields.style = field
+dotnet_naming_rule.fields.severity = suggestion
+dotnet_naming_symbols.fields.applicable_kinds = field
+dotnet_naming_symbols.fields.applicable_accessibilities = private
+dotnet_naming_style.field.required_prefix = _
+dotnet_naming_style.field.capitalization = camel_case

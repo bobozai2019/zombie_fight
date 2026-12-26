@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>医院行动 · 无站位技能试算</title>
+<style>
+:root{color-scheme:dark;--ink:#181923;--p:#272a3b;--l:#535365;--y:#ffca4b;--t:#fff4d3;--m:#c3c1b9;--a:#90e5d0}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--t);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:24px 18px 50px}body:before{display:block;content:"";height:6px;background:repeating-linear-gradient(-45deg,var(--y) 0 9px,transparent 9px 17px)}
+header,.head,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:21px}small,.sub{color:var(--m);font-size:14px}b,em,a{color:var(--y);font-style:normal}strong{color:var(--a)}
+section{border:1px solid var(--l);background:var(--p);border-radius:6px;margin:18px 0;padding:20px}
+.controls,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin:16px 0}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--m)}input,select,button{color:var(--t);background:var(--ink);border:1px solid #777889;padding:8px 10px;font:inherit;border-radius:4px;min-height:40px;min-width:0;max-width:100%}
+button{cursor:pointer;background:var(--y);color:var(--ink);font-weight:bold;border:0}button:hover{filter:brightness(1.08)}
+.metrics>div{padding:12px;background:var(--ink);border-top:2px solid var(--l);border-radius:3px}.metrics>div:first-child{border-color:var(--y)}.metrics b{display:block;font-size:24px}
+table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:10px 6px;border-bottom:1px solid var(--l);text-align:right}th{color:var(--m);font-weight:500}th:first-child,td:first-child{text-align:left}td:last-child{color:var(--a);font-weight:bold}.bar{height:4px;background:#414458;border-radius:4px;margin-top:6px}.bar i{height:100%;background:#90e5d0;display:block}
+details{margin-top:14px}summary{cursor:pointer;color:var(--y)}.warning{color:#ffad90}.label{font-size:14px;color:var(--y);letter-spacing:2px}.text{margin-top:10px}
+@media(max-width:600px){main{padding:15px 10px}section{padding:14px 12px}.controls,.metrics{grid-template-columns:1fr 1fr;gap:9px}.metrics b{font-size:21px}th,td{padding:8px 3px;font-size:13px}.full{grid-column:1/-1}h2{font-size:19px}select{width:100%}}
+</style></head><body><main>
+<header><div><div class="label">医院行动　/　战斗设计 11</div><h1>无站位技能试算</h1></div><button id="reset">恢复试调值</button></header>
+<p class="sub">讨论用 · 修改后自动重算，数据仅在当前页生效。<a href="医院行动技能图鉴.html">查看 10 稿技能图鉴</a></p>
+<form id="lab" onsubmit="return false">
+<section>
+<div class="head"><h2><em>01　</em>反推单体直伤</h2><small>一手发动，开局可用，冷却期用相同招式填充</small></div>
+<div class="controls">
+<label>持续参照 / 手<input id="budget" type="number" min="1" max="60" value="14"></label>
+<label>冷却手数<input id="cd" type="number" min="0" max="6" value="1"></label>
+<label>填充伤害 / 手<input id="fill" type="number" min="0" max="60" value="10"></label>
+<label>不可单杀的血量<input id="gate" type="number" min="2" max="160" value="20"></label>
+<label>伤害浮动 ±<input id="radius" type="number" min="0" max="8" value="3"></label>
+</div>
+<div id="caps" aria-live="polite"></div>
+<p class="sub">默认代入闻川的精准射击与侧臂。改成填充 12 可测试破甲也被计入独立预算时的结果。反推仅适用于无额外效果的单体直伤。</p>
+</section>
+<section>
+<div class="head"><h2><em>02　</em>闻川能抢在它出手前吗</h2><button type="button" id="adopt">套用上方范围</button></div>
+<p class="sub">以本栏候选伤害替换首枪，另与 10 稿 15–21 比较。角色和敌人速度独立浮动 ±1，平速我方先。</p>
+<div class="controls">
+<label class="full">目标与基础速度<select id="mob"></select></label>
+<label>目标当前生命<input type="number" id="hp" value="26" min="1" max="152"></label>
+<label>候选下限<input type="number" min="0" max="80" value="13" id="lo"></label>
+<label>候选上限<input type="number" min="0" max="80" value="19" id="hi"></label>
+<label>首击护卫<select id="shield"><option>0</option><option>5</option><option>8</option></select></label>
+<label>旧弱点<select id="mark"><option>0</option><option>6</option></select></label>
+</div>
+<div id="race" aria-live="polite"></div>
+<details><summary>这三种打法如何计算</summary><p class="sub">全员自由。闻川速度 9，用精准。林岚 7，用手枪 7–9。阿洛 6，用短点 10。老周 5，用挥砍 14。只将敌人行动前赶到的人计入。弱点与盾都只影响首击，既不叠加也不重复。候选每个整数等概率。两组都按相同的速度和目标条件独立枚举。50 种目标只取 10 稿血量与速度，未计首领被动、其他敌人或机制，结果不代表过关率。</p></details>
+</section>
+<section>
+<h2><em>03　</em>盾压与破甲，还是挥砍与精准</h2>
+<p class="sub">独立算例。老周先手，随后 H21 可能给目标上盾，闻川再动。两人开局自由，不含弱点。精准使用第 02 栏候选范围。</p>
+<div class="controls">
+<label>目标起始生命<input id="pairhp" type="number" value="22" min="1" max="152"></label>
+<label>老周出手后追加护卫<select id="late"><option>8</option><option>5</option><option>0</option></select></label>
+</div>
+<div id="pair"></div>
+</section>
+<section>
+<h2><em>04　</em>撕咬前怎样保人</h2>
+<p class="sub">H02 已锁定撕咬 10/22。先判死亡，再看感染。此处只切换这一击的处理方式，已锁撕咬不会因解缠取消。</p>
+<div class="controls">
+<label>林岚当前生命<input id="life" type="number" min="1" max="65" value="13"></label>
+<label>初始感染 %<input id="risk" type="number" min="0" max="99" value="96"></label>
+<label>队友有效协防<select id="help"><option>0</option><option>6</option></select></label>
+</div>
+<div id="bite"></div>
+</section></form>
+<p class="sub">公式见同目录上一级的《医院行动无站位技能基准公式》。本页不改动试玩、技能图鉴或 Unity 工程。</p>
+</main><script>
+const enemies=[["H01","分诊游尸",22,4],["H02","撕咬者",26,7],["H03","贴地客",18,6],["H04","双拐尸",24,4],["H05","舐伤者",17,8],["H06","门禁保安",29,5],["H07","错步者",21,6],["H08","撞门者",39,3],["H09","缉拿员",34,7],["H10","闸门巨尸",108,4],["H11","喷吐者",20,5],["H12","湿肺",18,6],["H13","裂鼻",25,4],["H14","扯布尸",21,5],["H15","针巢",20,7],["H16","输液架尸",24,4],["H17","退烧毯尸",27,3],["H18","缝合手",30,6],["H19","输血员",36,5],["H20","吊瓶母体",112,5],["H21","铅衣",28,6],["H22","甩瓶手",23,4],["H23","胶片客",19,8],["H24","磁钩尸",25,5],["H25","磨牙者",18,7],["H26","夹板尸",26,4],["H27","摆臂技师",22,5],["H28","屏蔽员",38,5],["H29","电弧搬运工",37,6],["H30","铅棺守卫",128,4],["H31","手套客",18,7],["H32","滑床尸",23,6],["H33","执刀助手",24,5],["H34","无影灯尸",20,4],["H35","撑口器",28,5],["H36","清创尸",21,6],["H37","缚带员",27,3],["H38","截肢主刀",40,4],["H39","复苏员",32,6],["H40","缝合主任",122,6],["H41","滤罐尸",23,5],["H42","呕囊",19,4],["H43","破袋者",24,6],["H44","叩窗者",20,8],["H45","脱套尸",26,7],["H46","撞架尸",30,3],["H47","封条尸",21,5],["H48","绞链护工",42,4],["H49","破封监工",37,6],["H50","负压母巢",152,5]];
+const get=id=>document.getElementById(id),value=id=>Number(get(id).value);
+const percent=x=>(100*x).toFixed(2)+'%', cell=(label,v)=>'<div><small>'+label+'</small><b>'+v+'</b></div>';
+function table(head,rows){return '<table><thead><tr>'+head.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function valid(ids){return ids.every(id=>get(id).value!==''&&get(id).validity.valid)}
+const invalid='<p class="warning">请填写范围内的整数，并确认下限不高于上限。</p>';
+get('mob').innerHTML=enemies.map(([id,name,hp,s],i)=>'<option '+(i===1?'selected':'')+' value="'+i+'">'+id+' '+name+' · 速'+s+'</option>').join('');
+function race(low,high,speed,hp,bonus){
+ const tally=[0,0,0];let total=0;
+ for(let j=0;j<243;j++){
+  const seq=[9,7,6,5,speed].map((s,i)=>s+Math.floor(j/3**i)%3-1);
+  const order=[0,1,2,3].filter(i=>seq[i]>=seq[4]).sort((i,k)=>seq[k]-seq[i]||i-k);
+  for(let w=low;w<=high;w++)for(let m=7;m<=9;m++){
+   const attacks=[w,m,10,14];total++;
+   for(const [r,n] of [1,2,4].entries()){
+    let first=true,sum=0;
+    for(const i of order)if(i<n){sum+=Math.max(0,attacks[i]+(first?bonus:0));first=false}
+    if(sum>=hp)tally[r]++;
+   }
+  }
+ }
+ return {tally,total};
+}
+let limits=null;
+function calc(){
+ const b=value('budget'),c=value('cd'),f=value('fill'),t=value('gate'),r=value('radius'),k=Math.ceil(3/(c+1));
+ const a=t-1-r,z=(3*b-(3-k)*f)/k,y=(1+c)*b-c*f,mu=Math.floor(Math.min(a,z,y));
+ const can=valid(['budget','cd','fill','gate','radius'])&&mu>=r&&mu>0;
+ limits=can?[mu-r,mu+r]:null;
+ get('adopt').disabled=!can;
+ get('caps').innerHTML=can?'<div class="metrics">'+cell('建议上限下的范围',limits.join('–'))+cell('首枪均值上限',a)+cell('三动均值上限¹',z)+cell('循环均值上限¹',y)+'</div><p>¹ 均指待测技能单次期望。前三动用 '+k+' 次，面板期望合计 <strong>'+(k*mu+(3-k)*f)+'</strong>。完整循环每动 <strong>'+((mu+c*f)/(1+c)).toFixed(2)+'</strong>。</p>':'<p class="warning">当前约束下没有可用的正整数中心值，或输入越界。请检查填充、浮动及目标血量。</p>';
+ const lo=value('lo'),hi=value('hi'),hp=value('hp'),target=enemies[value('mob')],ok=valid(['lo','hi'])&&hi>=lo;
+ if(ok&&valid(['hp'])){
+  const sim=(l,h)=>race(l,h,target[3],hp,value('mark')-value('shield')),o=sim(15,21),n=sim(lo,hi);
+  const bar=x=>percent(x)+'<div class="bar"><i style="width:'+100*x+'%"></i></div>';
+  get('race').innerHTML=table(['抢杀计划','10 稿','候选'],['闻川单人','闻川＋林岚','四人集火'].map((name,i)=>[name,bar(o.tally[i]/o.total),bar(n.tally[i]/n.total)]))+'<p class="sub">候选四人抢杀 '+n.tally[2]+' / '+n.total+' 种等权结果。目标满血为 '+target[2]+'，当前按 '+hp+' 血计算。</p>';
+ }else get('race').innerHTML=invalid;
+ if(ok&&valid(['pairhp'])){
+  const h=value('pairhp'),s=value('late'),row=(title,values)=>[title,(values.reduce((a,x)=>a+Math.min(x,h),0)/values.length).toFixed(2),percent(values.filter(x=>x>=h).length/values.length)];
+  get('pair').innerHTML=table(['两手计划','期望实扣','击杀率'],[row('盾压＋破甲',[10+12]),row('挥砍＋精准',Array.from({length:hi-lo+1},(_,j)=>14+Math.max(0,lo+j-s)))])+'<p class="sub">先盾压才能用破甲 12 穿盾。若目标尚存，老周保持缠斗。挥砍 14 后仍自由。若第一手击杀，闻川可以改选其他目标，本表只统计该目标。</p>';
+ }else get('pair').innerHTML=invalid;
+ if(valid(['life','risk'])){
+  const h=value('life'),i=value('risk'),g=value('help');
+  get('bite').innerHTML=table(['本手选择','实伤','感染增量','结果'],[['招架',8,0,0],['护颈',8,8,0],['手术剪',0,8,0],['锁颚',0,0,4]].map(([name,v,dec,weaken])=>{
+   const a=10-weaken,d=Math.max(0,a-v-g),add=Math.round((22-dec)*d/a);
+   return [name,d,d>=h?'—':'+'+add,d>=h?'阵亡':i+add>=100?'转敌':(h-d)+' 血 / '+(i+add)+'%']
+  }))+'<p class="sub">假定招架余量完整，敌人无盾、足血，锁颚成功削攻 4。护颈挡 8 并降基础感染 8，手术剪只降基础感染 8。不同选择对后续关系的影响未计入。</p>';
+ }else get('bite').innerHTML=invalid;
+}
+get('lab').addEventListener('input',e=>{if(e.target.id==='mob')get('hp').value=enemies[value('mob')][2];calc()});
+get('reset').onclick=()=>{get('lab').reset();calc()};
+get('adopt').onclick=()=>{if(limits){get('lo').value=limits[0];get('hi').value=limits[1];calc()}};
+calc();
+</script></body></html>

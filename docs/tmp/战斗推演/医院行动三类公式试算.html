@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>医院行动 · 技能、角色与怪物试算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ec;color:#192f32;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#173539;color:#faf9eb;padding:28px 0 20px;border-top:5px solid #e4b845}
+main,header div{max-width:1060px;margin:auto;padding:0 20px}main{padding-bottom:48px}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(23px,4vw,36px)}h2{font-size:22px}header small{color:#efc760;letter-spacing:.1em}
+nav{display:flex;gap:20px;flex-wrap:wrap}a{color:inherit;text-underline-offset:5px}
+section{border-top:3px solid #285d5b;background:white;margin-top:22px;padding:22px;border-radius:4px}
+p,summary,small,footer{color:#536361;font-size:14px}footer{padding-top:18px}summary{cursor:pointer;font-weight:bold}
+.controls,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+label{font-size:14px}input,select,button{font:inherit;color:inherit;border:1px solid #aabbb8;border-radius:4px;background:white;padding:8px;width:100%;min-height:42px}button{width:auto;margin:4px 5px 4px 0;font-size:14px;background:#f4f7f4;cursor:pointer}button:hover{background:#deeeeb}
+.stats>div{background:#eaf3ef;padding:10px 13px;border-radius:4px}strong{display:block;color:#116359;font-size:24px}
+.note{border-left:4px solid #e4b845;background:#fcf5e3;padding:12px;margin:12px 0}b{color:#9d3d24}
+.scroll{overflow:auto;margin-bottom:12px}table{border-collapse:collapse;text-align:left;width:100%;font-size:15px}th,td{padding:9px 10px;border-bottom:1px solid #dfe7e4;white-space:nowrap}th{background:#f1f4f2}td:first-child{font-weight:bold}
+@media(max-width:600px){main,header div{padding:0 10px}section{padding:14px}nav{gap:12px;font-size:14px}.controls,.stats{grid-template-columns:1fr 1fr}h2{font-size:19px}strong{font-size:21px}}
+</style>
+<header><div><small>医院行动　 /　讨论稿 18　 /　离线试算</small>
+<h1>这一枪能不能赶在撕咬之前？</h1>
+<nav><a href="#first">01 角色与抢杀</a><a href="#skill">02 单招收益</a><a href="#strike">03 防守与感染</a><a href="#room">04 留观室与用药</a><a href="#crit">05 命中与暴击</a></nav></div></header>
+<main>
+<section id="first">
+<h2>01　单怪能否抢到第一动</h2>
+<p>先试 26 → 27 血，再换成无站位。比较同一队员只能打应急射击 5 点时，整队会多花几手。各试验的输入互相独立。</p>
+<button data-case="r">现行 · 撕咬者</button><button data-case="f">缠斗 · H02</button><button data-case="s">缠斗 · H11</button><button data-case="n">缠斗 · H15</button>
+<label><select id="catalog" aria-label="载入缠斗稿怪物样本"><option value="">从缠斗稿 50 种怪物载入血量和速度…</option></select></label>
+<div class="controls">
+<label>规则<select id="rule"><option value="r">现行 v2.1</option><option value="f">缠斗 15 稿</option></select></label>
+<label>怪物生命<input id="hp" type="number" min="1" max="300" value="26"></label>
+<label>怪物速度<input id="speed" type="number" min="1" max="16" value="7"></label>
+<label>怪物站位<select id="pos"><option>1A</option><option selected>2A</option><option>3A</option><option>4A</option></select></label>
+<label>精准中心伤害<input id="aim" type="number" min="5" max="50" value="18"></label>
+<label>目标首动率 %<input id="goal" type="number" min="1" max="100" value="60"></label></div>
+<div id="firstOut" aria-live="polite"></div>
+<details id="group"><summary>把同一职业换成应急射击，35 种常规怪和 10 种精英平均会怎样？</summary>
+<p>独立固定样本。逐只等权，均为缠斗稿精准 13–19、四人全自由。只测裸血和速度，略去首领，未按出场频率加权。上方调参不影响本表。</p><div id="compare"></div></details>
+<details><summary>样本与算法</summary><p>满血无盾单靶，无标记、晕、拉人或反击。仅用精准、侧臂（缠斗）、手枪、短点、挥砍，射程或冷却不符改应急 5。现行沿用战爆护狙 1–4 位，速度固定。缠斗全自由，速度各自等概率 ±1 或不变，精准中心 ±3、手枪 7–9，均取等概率整数。双方同速我方先，队内浮速相同按基础速度降序。三手指本人前三次主动，伤害按足血靶算。裸击破手数逐轮按剩余血量、精准冷却计算期望，最后一轮打死即停。</p></details>
+</section>
+<section id="skill">
+<h2>02　抢杀、穿盾还是打晕</h2>
+<p>缠斗稿。假定三名队员各自自由、技能已就绪，比较单独一手。目标即将行动，无其他人补刀。有队友牵制才可用破甲，成功眩晕还会解缠。每行重置同一个目标。</p>
+<button id="shielded">队友牵制 · 残血有盾</button><button id="charged">无盾 · 即将出手</button>
+<div class="controls">
+<label>目标剩余生命<input id="enemyNow" type="number" min="1" max="300" value="12"></label>
+<label>护卫<select id="shell"><option value="8">挡 8</option><option value="0">无</option></select></label>
+<label>弱点<select id="mark"><option value="0">无</option><option value="6">加 6</option></select></label>
+<label>队友牵制<select id="held"><option value="1">有</option><option value="0">无</option></select></label>
+<label>控制保护<select id="immune"><option value="0">无</option><option value="1">有</option></select></label></div>
+<div id="skillOut" aria-live="polite"></div>
+<p>直伤分按 10 点有效伤害计 100。阻止本动包括直接击杀和有效眩晕，两种结果互斥。控制保护仅阻止眩晕。此处不为解缠、保留牵制或打断蓄力额外定价。</p>
+</section>
+<section id="strike">
+<h2>03　哪一手能阻止转敌</h2>
+<p>按一击结算。固定命中，先格挡，再判死亡，存活才结算感染。攻击和基础感染均填修正后的值。个人挡值仅在已选招架时填写。</p>
+<button id="bite">撕咬 10 / 22</button><button id="spit">喷吐 10 / 14</button><button id="grab">扑抓 5 / 4</button>
+<div class="controls">
+<label>攻击<input id="atk" type="number" min="0" max="100" value="10"></label>
+<label>基础感染<input id="infect" type="number" min="0" max="100" value="22"></label>
+<label>受击前生命<input id="life" type="number" min="1" max="200" value="85"></label>
+<label>受击前感染 %<input id="risk" type="number" min="0" max="99" value="90"></label>
+<label>个人挡值<input id="block" type="number" min="0" max="100" value="0"></label>
+<label>协防可用值<input id="assist" type="number" min="0" max="6" value="6"></label></div>
+<div id="strikeOut" aria-live="polite"></div>
+<p>“避免转敌所需总挡”含保命条件。即使命中全挡，物品绷带仍失效。此处不模拟躲闪或用药。</p>
+</section>
+<section id="room">
+<h2>04　留观室的四条路线</h2>
+<p>现行普通医院偶数胜，初始四人满血，无护送、无绷带。1A 普通尸、2A 撕咬者、3A 喷吐者。可改阿洛和林岚的入战感染。战中不用药，清场后按无新战、无消杀的直返路逐步算最低药量，其他两人健康。默认沿候诊厅回院门 4 格。</p>
+<button id="healthy">全员健康</button><button id="critical">两人都在转敌线</button>
+<div class="controls">
+<label>阿洛感染 %<input id="aluo" type="number" min="0" max="99" value="70"></label>
+<label>林岚感染 %<input id="lin" type="number" min="0" max="99" value="70"></label>
+<label>回程格数<input id="steps" type="number" min="0" max="80" value="4"></label>
+<label>每格增感<input id="rate" type="number" min="1" max="98" value="5"></label>
+<label>剩余药瓶<input id="stock" type="number" min="0" max="99" value="2"></label>
+</div>
+<div id="roomOut" aria-live="polite"></div>
+<details open><summary>逐手对照 · 仅列我方行动，竖线分轮</summary>
+<p>每轮依次为闻川、林岚、阿洛、老周。敌方撕咬在林岚后，喷吐和抓挠依次在老周后。数字为攻击面板。</p>
+<div id="moves"></div></details>
+<p>清场路线仅比较列出的打法。转敌立即终止原方案，不能继续沿用未减员时的清场手数。双晕后也可第 4 手脱战，此时房间未清，不能本房搜救。</p>
+</section>
+<section id="crit">
+<h2>05　加入命中和暴击后，原击杀线还在吗</h2>
+<p>第 17 稿独立试验。四人全自由，沿用第 15 稿浮速和攻击，假设四招最终命中、暴击与倍率相同，分别独立掷骰，目标无甲。倍率填 150 表示 1.5 倍。此处只修改本节。</p>
+<button id="sure">必中特例 · 无暴击</button><button id="new">命中 90% · 暴击 10%</button>
+<div class="controls">
+<label>最终命中 %<input id="accuracy" type="number" min="0" max="100" value="90"></label>
+<label>命中后暴击 %<input id="chance" type="number" min="0" max="100" value="10"></label>
+<label>暴击伤害 %<input id="mult" type="number" min="100" max="300" value="150"></label>
+</div>
+<div id="critOut" aria-live="polite"></div>
+<p>一枪击杀只看闻川。首动看在场四人集火，统计怪物轮到行动前仍存活的概率。最后一列固定原速度，反推首动率至少 60% 的最低血量。</p>
+</section>
+<footer>研究用试算，未连接游戏。<a href="../医院行动技能角色与怪物公式.md">公式正文</a>　<a href="../README.md">讨论索引</a></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const get=id=>Math.round(Math.max(+el(id).min,Math.min(+el(id).max,+el(id).value)));
+const set=values=>Object.entries(values).forEach(([id,v])=>el(id).value=v);
+const pct=n=>+(n*100).toFixed(2)+'%';
+const cards=items=>'<div class="stats">'+items.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>';
+const table=(labels,rows)=>'<div class="scroll"><table><thead><tr>'+labels.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const names=['闻川','林岚','阿洛','老周'], speeds=[9,7,6,5];
+function benchmark(free,hp,spd,pos,aim,goal){
+ const j=free?[-1,0,1]:[0], rolls=[];
+ for(const a of j)for(const b of j)for(const c of j)for(const d of j){
+   const s=[a+9,b+7,c+6,d+5], order=[0,1,2,3].sort((i,k)=>s[k]-s[i]||speeds[k]-speeds[i]);
+   for(let w=aim-(free?3:0);w<=aim+(free?3:0);w++)for(const m of j)
+     rolls.push({s,order,dmg:[free||pos>1?w:5,free||pos<4?8+m:5,free||pos<4?10:5,free||pos<3?14:5]});
+ }
+ function score(off){
+   const shots=[], dist=[new Map(),new Map()];
+   for(const {s,order,dmg} of rolls){
+     const d=dmg.slice();if(off>=0)d[off]=5;
+     for(const e of j) shots.push(d.reduce((sum,v,i)=>sum+(s[i]>=spd+e?v:0),0));
+     for(let r=0;r<2;r++){
+       if(r===1&&off!==0)d[0]=free?10:5;
+       let sum=0;const k=order.map(i=>sum+=d[i]).join(',');
+       dist[r].set(k,1+(dist[r].get(k)||0));
+     }
+   }
+   const rows=dist.map(t=>Array.from(t,([key,n])=>[key.split(',').map(Number),n/rolls.length]));
+   const memo=new Map();
+   function hands(h,r){
+     const k=h*2+r;
+     if(!memo.has(k)){
+       let total=0;
+       for(const [s,p] of rows[r]){
+         const ix=s.findIndex(z=>z>=h);
+         total+=p*(ix<0?4+hands(h-s[3],1-r):ix+1);
+       }
+       memo.set(k,total);
+     }
+     return memo.get(k);
+   }
+   const n=shots.length,live=shots.filter(x=>x<hp).length;
+   return {n,live,p:live/n,cost:hands(hp,0),minHP:shots.sort((a,b)=>a-b)[Math.ceil(goal*n/100)-1]+1};
+ }
+ const base=score(-1),delta=[];
+ const row=names.map((name,i)=>{
+   const alt=score(i),x=rolls.reduce((v,r)=>v+r.dmg[i],0)/rolls.length,y=i===0?(free?10:5):x;
+   delta.push([(alt.p-base.p)*100,alt.cost-base.cost]);
+   return [name+' · 速'+speeds[i],[x,y,x].join(' + '),2*x+y,+delta[i][0].toFixed(2),+delta[i][1].toFixed(3)];
+ });
+ return {...base,row,delta};
+}
+const catalog=[["H01","分诊游尸",22,4],["H02","撕咬者",26,7],["H03","贴地客",18,6],["H04","双拐尸",24,4],["H05","舐伤者",17,8],["H06","门禁保安",29,5],["H07","错步者",21,6],["H08","撞门者",39,3],["H09","缉拿员",34,7],["H10","闸门巨尸",108,4],["H11","喷吐者",20,5],["H12","湿肺",18,6],["H13","裂鼻",25,4],["H14","扯布尸",21,5],["H15","针巢",20,7],["H16","输液架尸",24,4],["H17","退烧毯尸",27,3],["H18","缝合手",30,6],["H19","输血员",36,5],["H20","吊瓶母体",112,5],["H21","铅衣",28,6],["H22","甩瓶手",23,4],["H23","胶片客",19,8],["H24","磁钩尸",25,5],["H25","磨牙者",18,7],["H26","夹板尸",26,4],["H27","摆臂技师",22,5],["H28","屏蔽员",38,5],["H29","电弧搬运工",37,6],["H30","铅棺守卫",128,4],["H31","手套客",18,7],["H32","滑床尸",23,6],["H33","执刀助手",24,5],["H34","无影灯尸",20,4],["H35","撑口器",28,5],["H36","清创尸",21,6],["H37","缚带员",27,3],["H38","截肢主刀",40,4],["H39","复苏员",32,6],["H40","缝合主任",122,6],["H41","滤罐尸",23,5],["H42","呕囊",19,4],["H43","破袋者",24,6],["H44","叩窗者",20,8],["H45","脱套尸",26,7],["H46","撞架尸",30,3],["H47","封条尸",21,5],["H48","绞链护工",42,4],["H49","破封监工",37,6],["H50","负压母巢",152,5]];
+function groups(){
+ const out=[];
+ for(const [title,start,end] of [['常规',0,6],['精英',7,8]]){
+   const sample=catalog.filter((r,i)=>i%10>=start&&i%10<=end).map(([id,name,h,s])=>benchmark(true,h,s,2,16,60));
+   const avg=fn=>sample.reduce((sum,b)=>sum+fn(b),0)/sample.length;
+   names.forEach((name,i)=>out.push([title+' · '+name,pct(avg(b=>b.p)),avg(b=>b.delta[i][0]).toFixed(2),avg(b=>b.delta[i][1]).toFixed(3)]));
+ }
+ return out;
+}
+function first(){
+ const f=el('rule').value==='f',goal=get('goal'),x=get('aim');
+ el('pos').disabled=f;
+ const t=benchmark(f,get('hp'),get('speed'),parseInt(el('pos').value),x,goal);
+ el('firstOut').innerHTML=cards([['首动机会',pct(t.p)],['首动前被击杀',pct(1-t.p)],['裸击破手数',t.cost.toFixed(3)],['首动 ≥ '+goal+'% 的最低血量',t.minHP]])+
+ '<p>'+(f?'精准 '+(x-3)+'–'+(x+3)+'，无站位。':'精准 '+x+'，按站位检查射程。')+'首动前存活 '+t.live+' / '+t.n+' 种。此处只算活到首动，蓄力、支援与伤害另算。</p>'+
+ table(['角色','本人三手均伤序列','合计','换应急后首动增加（百分点）','多花手数'],t.row)+
+ '<p>每次只替换一人的全部攻击，速度保持原样。各行有共同击杀贡献，不能相加。横向滑动可看全表。</p>';
+}
+function skill(){
+ const hp=get('enemyNow'),guard=+el('shell').value,mark=+el('mark').value;
+ const held=+el('held').value,immune=+el('immune').value;
+ const actions=[['闻川 · 精准',13,19],['闻川 · 破甲',12,12,'pierce'],['阿洛 · 短点',10,10],['阿洛 · 震撼',5,5,'stun'],['老周 · 挥砍',14,14],['老周 · 盾击',8,8,'stun']];
+ const rows=actions.map(([name,lo,hi,mode])=>{
+   const pierce=mode==='pierce';
+   if(pierce&&!held)return [name,'不可选','—','—','—','—'];
+   const n=hi-lo+1;let total=0,kill=0,stun=0;
+   for(let v=lo;v<=hi;v++){
+     const d=Math.min(hp,Math.max(0,v+mark-(pierce?0:guard)));
+     total+=d;
+     if(d===hp)kill++;
+     else if(d>0&&mode==='stun'&&!immune)stun++;
+   }
+   return [name,+(total/n).toFixed(2),+(10*total/n).toFixed(2),pct(kill/n),pct(stun/n),pct((kill+stun)/n)];
+ });
+ el('skillOut').innerHTML=table(['单次行动','平均实扣','直伤分','击杀','新增跳过','阻止本动'],rows);
+}
+function hit(h,f,a,i,g){
+ const d=Math.max(0,a-g),inc=!a||d>=h?0:Math.floor((2*i*d+a)/(2*a));
+ return {d:Math.min(h,d),inc,left:Math.max(0,h-d),after:f+inc,state:d>=h?'阵亡':f+inc>=100?'转敌':'存活'};
+}
+function strike(){
+ const h=get('life'),f=get('risk'),a=get('atk'),i=get('infect'),b=get('block'),g=get('assist');
+ const run=k=>hit(h,f,a,i,k),result=run(b+g);
+ let need=0;while(need<a&&run(need).state!=='存活')need++;
+ el('strikeOut').innerHTML=cards([['本击结果',result.state],['剩余生命',result.left],['新增感染（百分点）',result.inc],['避免转敌所需总挡',need]])+
+ table(['方案','实挡','实损','新增感染','结局','转敌起点'],[['不挡',0],['只用个人招架',b],['个人招架＋协防',b+g]].map(([name,k])=>{
+ const v=run(k);return [name,Math.min(k,a),v.d,v.inc,v.state==='存活'?v.after+'%':v.state,v.inc?Math.max(0,100-v.inc)+'%':'—'];
+ }));
+}
+// Fixed R4 lines. Enemy ids 0/1/2 refer to 1A/2A/3A.
+const moves={
+ w:[0,'精准',18],m:[1,'手枪',8],a:[2,'短点',10],g:[3,'挥砍',14],
+ p:[2,'破片',9],z:[2,'震撼',5],t:[3,'盾击',8],e:[0,'应急',5]
+};
+const plans=[
+ ['破片抢攻','w1 m2 p01 g0 e2 m2'],
+ ['先杀前排','w1 m1 a0 g0 e2 m2 a2'],
+ ['单晕喷吐','w1 m1 z2 g0 e2 m0 a2'],
+ ['双晕续战','w1 m1 z2 t0 e2 m0 a2 g0']
+].map(([name,line])=>[name,line.split(' ')]);
+const foe=['普通','撕咬','喷吐'];
+function play(line,a,l){
+ const hp=[22,26,20],stun=[false,false,false],hpTeam=[85,65],risk=[a,l],log=[];
+ let damage=0;
+ for(let k=0;k<line.length;k++){
+   const [skill,...tg]=line[k], [actor,,d]=moves[skill];
+   if(k%4!==actor||!hp.some(Boolean))throw Error('行动次序');
+   for(const id of tg){
+     if(hp[id]<=0)throw Error('目标已死亡');
+     hp[id]=Math.max(0,hp[id]-d);
+     if((skill==='z'||skill==='t')&&hp[id])stun[id]=true;
+   }
+   if(k===1||k===3){
+     for(const id of (k===1?[1]:[2,0])){
+       if(!hp[id]||stun[id])continue;
+       const [who,x,i]=[[0,9,6],[0,10,22],[1,10,14]][id];
+       const v=hit(hpTeam[who],risk[who],x,i,0);
+       hpTeam[who]=v.left;risk[who]=v.after;damage+=v.d;
+       log.push(['阿洛','林岚'][who]+' −'+v.d+' / +'+v.inc);
+       if(v.state!=='存活')return {hands:k+1,fail:['阿洛','林岚'][who]+v.state,log};
+     }
+   }
+   // All four lines finish before any surviving enemy has another turn.
+   if((k===5&&hp[1])||(k===7&&hp.some(Boolean)))throw Error('需处理第二轮敌方动作');
+ }
+ if(hp.some(Boolean))throw Error('未清场');
+ return {hands:line.length,risk,damage,log};
+}
+function meds(f,steps,rate){
+ if(!f)return 0;
+ let n=0;
+ for(let s=0;s<steps;s++){
+   while(f+rate>=100){f=Math.max(1,f-10);n++}
+   f+=rate;
+ }
+ return n;
+}
+function room(){
+ const a=get('aluo'),l=get('lin'),steps=get('steps'),rate=get('rate'),stock=get('stock');
+ const rows=plans.map(([name,line])=>{
+   const v=play(line,a,l),log=v.log.join('，')||'无人受击';
+   if(v.fail)return [name,v.hands+' 手后中止',log,'—','—','<b>'+v.fail+'</b>'];
+   const need=v.risk.map(f=>meds(f,steps,rate)),n=need[0]+need[1];
+   return [name,v.hands+' 手',log,v.risk.join(' / '),need.join(' + ')+' = '+n,n<=stock?'可返，余 '+(stock-n):'<b>缺 '+(n-stock)+' 瓶</b>'];
+ });
+ el('roomOut').innerHTML=table(['路线','清场','损血 / 增感','战后感染 %','需药（阿洛＋林岚）','结果'],rows)+'<p>战后感染按阿洛、林岚顺序列出。可返仅指给定路线用药充足，未判定委托成功。临界移动前逐瓶减 10，最低 1%。</p>';
+}
+// Condition on one shared enemy speed before combining independent hero attacks.
+function forecast(hitRate,critRate,mul){
+ const attacks=[[13,14,15,16,17,18,19],[7,8,9],[10],[14]];
+ function append(dist,values,p){
+   const next=[];
+   function add(i,w){next[i]=(next[i]||0)+w}
+   dist.forEach((prob,x)=>{
+     add(x,prob*(1-p));
+     for(const v of values){
+       add(x+v,prob*p*(1-critRate)/values.length);
+       add(x+Math.floor((v*mul+50)/100),prob*p*critRate/values.length);
+     }
+   });return next;
+ }
+ const solo=append([1],attacks[0],hitRate);
+ const less=(dist,h)=>dist.slice(0,h).reduce((a,b)=>a+b,0);
+ return [['H11 喷吐者',20,5],['H02 撕咬者',26,7],['H02 加血试值',27,7]].map(([label,h,s])=>{
+   const total=[];
+   for(const enemy of [s-1,s,s+1]){
+     let d=[1];
+     attacks.forEach((vals,i)=>{
+       const before=[-1,0,1].filter(k=>speeds[i]+k>=enemy).length/3;
+       d=append(d,vals,before*hitRate);
+     });
+     d.forEach((p,x)=>total[x]=(total[x]||0)+p/3);
+   }
+   let h60=1;while(h60<=total.length&&less(total,h60)<0.6-1e-12)h60++;
+   return [label,h+' / '+s,pct(Math.max(0,1-less(solo,h))),pct(less(total,h)),h60];
+ });
+}
+function crit(){
+ el('critOut').innerHTML=table(['怪物','生命 / 速度','精准一枪击杀','首动率','六成首动血量'],forecast(get('accuracy')/100,get('chance')/100,get('mult')));
+}
+el('moves').innerHTML=plans.map(([name,line])=>'<p><b>'+name+'</b>　'+line.map((token,k)=>{
+ const [s,...tg]=token;return (k===4?'｜ ':'')+moves[s][1]+moves[s][2]+'打'+tg.map(i=>foe[i]).join('和');
+}).join('　')+'</p>').join('');
+function preset(id){
+ const [rule,hp,speed,pos,aim]={r:['r',26,7,'2A',18],f:['f',26,7,'2A',16],s:['f',20,5,'3A',16],n:['f',20,7,'2A',16]}[id];
+ set({rule,hp,speed,pos,aim,goal:60});first();
+}
+catalog.forEach(([id,name,h,s],i)=>el('catalog').add(new Option(id+' '+name+'　'+h+' 血 / '+s+' 速',i)));
+el('catalog').onchange=()=>{
+ if(el('catalog').value==='')return;
+ const [id,name,hp,speed]=catalog[+el('catalog').value];
+ set({rule:'f',hp,speed,aim:16,goal:60});el('catalog').value='';first();
+};
+el('group').ontoggle=()=>{
+ if(el('group').open&&!el('compare').children.length)
+   el('compare').innerHTML=table(['换应急的人','原首动率','首动增加（百分点）','多花手数'],groups());
+};
+document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>preset(b.dataset.case));
+el('rule').addEventListener('input',()=>set({aim:el('rule').value==='r'?18:16}));
+for(const [id,atk,infect] of [['bite',10,22],['spit',10,14],['grab',5,4]])el(id).onclick=()=>{set({atk,infect});strike()};
+el('healthy').onclick=()=>{set({aluo:0,lin:0});room()};
+el('critical').onclick=()=>{set({aluo:94,lin:86});room()};
+el('shielded').onclick=()=>{set({enemyNow:12,shell:8,mark:0,held:1,immune:0});skill()};
+el('charged').onclick=()=>{set({enemyNow:15,shell:0,mark:0,held:0,immune:0});skill()};
+el('sure').onclick=()=>{set({accuracy:100,chance:0,mult:150});crit()};
+el('new').onclick=()=>{set({accuracy:90,chance:10,mult:150});crit()};
+for(const [id,fn] of [['first',first],['skill',skill],['strike',strike],['room',room],['crit',crit]]){
+ el(id).addEventListener('input',fn);
+ el(id).addEventListener('change',e=>{if(e.target.type==='number')e.target.value=get(e.target.id);fn()});
+ fn();
+}
+</script>
+</html>
