@@ -34,12 +34,16 @@ def candidate(name, create=False):
 
 def digest(path):
     plain(path)
+    if any(f.name.endswith('_DoNotShip') for f in path.iterdir()):
+        raise ValueError('Remove debug output before shipping')
     for name in REQUIRED:
         if not (path/name).is_file():
             raise FileNotFoundError(path/name)
     h = hashlib.sha256()
     for f in sorted(path.rglob('*')):
-        plain(f)
+        # Root was resolved above. Reject nested reparse points before opening any file.
+        if f.stat(follow_symlinks=False).st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError(f'Package contains a link: {f}')
         if f.is_file():
             with f.open('rb') as src:
                 h.update(f.relative_to(path).as_posix().encode()+b'\0'+hashlib.file_digest(src,'sha256').digest())
@@ -80,7 +84,7 @@ def rehearse(name, source, out):
         raise FileExistsError(profile)
     for stage in ('fresh','resume'):
         log = out/(stage+'.log')
-        process = subprocess.run([path/'Expedition.exe','-screen-fullscreen','0','-screen-width','1280',
+        process = subprocess.run([path/'Expedition.exe','-batchmode','-screen-fullscreen','0','-screen-width','1280',
                                   '-screen-height','720','-logFile',log],cwd=path,timeout=180,
                                  env={**os.environ,'EXPEDITION_REHEARSAL':token})
         text = log.read_text(encoding='utf8',errors='replace')

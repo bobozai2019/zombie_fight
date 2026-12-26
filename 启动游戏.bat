@@ -6,7 +6,8 @@ if errorlevel 1 goto failed
 exit /b 0
 
 :build
-powershell.exe -NoLogo -NoProfile -Command "$id = 'Candidate-' + [guid]::NewGuid().ToString('N'); & '%~dp0tool\Build-Expedition.ps1' -Folder $id"
+set "BUILD_SCRIPT=%~dp0tool\Build-Expedition.ps1"
+powershell.exe -NoLogo -NoProfile -Command "$id = 'Candidate-' + [guid]::NewGuid().ToString('N'); & $env:BUILD_SCRIPT -Folder $id"
 if errorlevel 1 goto failed
 echo Candidate built. Run L4 before switching releases.
 exit /b 0

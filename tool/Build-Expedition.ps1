@@ -51,6 +51,8 @@ try {
         } until ($compile.status -in 'completed','failed')
         if ($compile.failed -or $compile.compilationFailed) { throw 'Compilation failed.' }
     }
+    $settings = Join-Path $project 'ProjectSettings\ProjectSettings.asset'
+    $originalSettings = [IO.File]::ReadAllBytes($settings)
     $editor = Invoke-ExpeditionUnityCommand editor status
     if ($editor.sceneDirty -or $editor.playMode -ne 'stopped') {
         throw 'Save your changes and exit Play Mode before building.'
@@ -79,8 +81,31 @@ try {
         if ($report.status -ne 'completed' -or $report.result -ne 'Succeeded' -or !(Test-Path -LiteralPath $player)) {
             throw "Unexpected build result: $($report | ConvertTo-Json -Compress)"
         }
+        $candidate = (Resolve-Path -LiteralPath (Split-Path -Parent $player)).Path
+        $debug = Join-Path $candidate 'zoombie_fight_BurstDebugInformation_DoNotShip'
+        if (Test-Path -LiteralPath $debug) {
+            $item = Get-Item -LiteralPath $debug
+            if ($item.Parent.FullName -ne (Join-Path $root "Builds\$Folder") -or
+                ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Invalid debug path' }
+            $scratch = Join-Path $root ('tmp\build-symbols-' + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Path $scratch -ErrorAction Stop | Out-Null
+            Move-Item -LiteralPath $item.FullName -Destination $scratch
+            Write-Host "Local debug output: $scratch"
+        }
         Write-Host "Built $scene -> $player"
     } finally {
+        # Input System may unhook its temporary preloaded asset in memory only.
+        # Restore exact bytes only for this one known delta and a clean editor list.
+        $prior = [Text.Encoding]::UTF8.GetString($originalSettings)
+        $post = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($settings))
+        if ($prior -cne $post) {
+            $expected = $prior.Replace('  preloadedAssets: []', "  preloadedAssets:`n  - {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}")
+            $count = Invoke-ExpeditionUnityCommand script eval 'return UnityEditor.PlayerSettings.GetPreloadedAssets().Length;'
+            if ($post -cne $expected -or $null -eq $count -or $count -ne 0) {
+                throw 'Unexpected PlayerSettings change. Preserve for review.'
+            }
+            [IO.File]::WriteAllBytes($settings, $originalSettings)
+        }
         $after = Invoke-ExpeditionUnityCommand console status
         if ($after.counts.error -gt $before.counts.error) { throw 'New Unity console errors.' }
         Write-Host "Unity console errors: $($before.counts.error) -> $($after.counts.error)"
